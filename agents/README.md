@@ -92,9 +92,13 @@ Failures return to `zok-implement`. The other skills are optional:
 | `zok-decompose` | Idea too big for one card | Writes a spec and 3 to 7 ordered cards after approval | Project and idea | `Spec:` page, backlog cards | `zok-plan` on the first card |
 | `zok-diagnose` | Bug with unknown cause | Reproduces, tests hypotheses, does not fix | Bug card, logs | `<ID> diagnosis` page | `zok-plan` on the same card |
 | `zok-retro` | A card taught something | Proposes up to five setup updates, applies approved ones | Card | Retro note, small edits | None |
+| `zok-orchestrate` | A planned card should run without you switching sessions | Runs implement, test, and close in separate worker agents after you approve the models | Planned card | Card in `done`, local commit | None |
 
-Shared rules live in `skills/zok-plan/zok-common.md`. Specs, diagnoses, and
-retros live in Zoku, not in project repositories. Skills run sequentially
+Shared rules live in `skills/zok-plan/zok-common.md`. Runtime-specific
+instructions (sub-agents, browser, reporting back, model tiers) live in
+`skills/zok-plan/agent-runtime.md`; it is the only file to edit when the agent
+runtime changes. Specs, diagnoses, and retros live in Zoku, not in project
+repositories. Skills run sequentially
 with the cheapest capable model and no subagents by default. Run
 `just agents-sync` to install.
 

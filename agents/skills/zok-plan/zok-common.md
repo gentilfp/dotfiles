@@ -41,3 +41,4 @@ Keep this state in Zoku, not in project repositories.
 
 - These are personal projects with few users. Good enough means the happy path works and nothing obvious broke.
 - Back every claim with evidence: `file:line`, command output, a test result, or a user decision. "No issue found" is a valid result.
+- How to run other agents, drive a browser, and report back lives in [agent runtime](agent-runtime.md). Skills name a model tier (judgment, checklist, or mechanical), never a runtime or a model ID.

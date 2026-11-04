@@ -15,7 +15,7 @@ Read [shared rules](../zok-plan/zok-common.md) and follow Start. Require a card 
 2. Use the scenarios you were given. If none, test the happy path only.
 3. Do not rerun specs, lint, or builds the implementer already reported as passing. Run them only if they were not reported or the code changed since.
 4. Run the app and use it. This step is required. Reading code or rerunning specs does not count.
-   - Web app: start the dev server and drive the browser through each scenario.
+   - Web app: start the dev server and drive it in a browser through each scenario. Follow the Browser section of [agent runtime](../zok-plan/agent-runtime.md). If no browser tool is available, mark the UI scenarios `BLOCKED` with the reason.
    - Mobile app: run it in the simulator and tap through each scenario.
    - CLI or desktop app: run it with real input.
    - Library or no runnable surface: write the smallest script that calls it.
