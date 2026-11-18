@@ -83,7 +83,7 @@ Board: Backlog (`backlog`) → Scoped (`scoped`) → In Progress (`doing`) → R
 1. `zok-plan`: save the goal and acceptance criteria in the card description, and a grounded implementation brief in its prompt: code pointers, ordered changes, boundaries, and concrete verification. Move `backlog` to `scoped`; preserve later stages when replanning.
 2. `zok-implement`: move to `doing`, build it, run checks, and save a short summary. Leave changes uncommitted; move to `review` when ready for testing.
 3. `zok-test`: in a fresh session, check each acceptance criterion. PASSED stays in `review`; FAILED returns to `doing`. Blocked or incomplete validation stays in `review` with PENDING.
-4. `zok-close`: require `review` and all validation passed, check the diff, commit, append the hash, move to `done`. No push.
+4. `zok-close`: require `review` and all validation passed on current artifacts, check evidence and Git state, enforce the commit policy, then move to `done`. Record hashes or an explicit no-commit reason. No push.
 
 Failures return to `zok-implement`. The other skills are optional:
 
@@ -92,15 +92,29 @@ Failures return to `zok-implement`. The other skills are optional:
 | `zok-decompose` | Idea too big for one card | Writes a spec and 3 to 7 ordered cards after approval | Project and idea | `Spec:` page, backlog cards | `zok-plan` on the first card |
 | `zok-diagnose` | Bug with unknown cause | Reproduces, tests hypotheses, does not fix | Bug card, logs | `<ID> diagnosis` page | `zok-plan` on the same card |
 | `zok-retro` | A card taught something | Proposes up to five setup updates, applies approved ones | Card | Retro note, small edits | None |
-| `zok-orchestrate` | A planned card should run without you switching sessions | Runs implement, test, and close in separate worker agents after you approve the models | Planned card | Card in `done`, local commit | None |
+| `zok-orchestrate` | A planned card should run without you switching sessions | Uses the standing model profile (unless overridden), sequential workers, evidence gates, and bounded escalation | Planned card | Card in `done`, verified commit or no-commit reason | None |
 
 Shared rules live in `skills/zok-plan/zok-common.md`. Runtime-specific
 instructions (sub-agents, browser, reporting back, model tiers) live in
 `skills/zok-plan/agent-runtime.md`; it is the only file to edit when the agent
 runtime changes. Specs, diagnoses, and retros live in Zoku, not in project
-repositories. Skills run sequentially
-with the cheapest capable model and no subagents by default. Run
-`just agents-sync` to install.
+repositories. Individually invoked stages do not delegate by default;
+`zok-orchestrate` explicitly authorizes sequential stage workers.
+
+For everyday orchestration, use `$zok-orchestrate ABC-12`. The runtime's
+**Default orchestration profile** selects Pi/DeepSeek Flash at max for implement
+and primary test, Codex/Terra at high for conditional independent checks,
+Codex/Sol at medium for conditional advice, and OpenCode/DeepSeek Flash free
+at max for Close. The current orchestrator stays unchanged (normally Sonnet).
+Override only what differs in the prompt; unavailable choices never fall back
+silently. App cards use the actual app route; content-only cards use saved
+artifacts and authoritative sources. Content-only cards without repo changes
+close with `no-commit`; repo-changing cards default to `commit-required`.
+
+Existing skill symlinks pick up edits without relinking. Start a fresh session
+for the next card (or reload skills where supported); an already-loaded skill
+may remain in an active session's context. Run `just agents-sync` only when
+installing or repairing links.
 
 Not built yet: `zok-arena` (compare approaches for an uncertain design) and
 `zok-parallel` (run independent cards in separate worktrees, merge one at a time).

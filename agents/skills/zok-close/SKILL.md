@@ -1,20 +1,25 @@
 ---
 name: zok-close
-description: Quick final check, commit, and close for one explicitly named Zoku card after zok-test passes. Does not push.
+description: Final evidence and Git-policy check, optional local commit, and close for one named Zoku card after validation passes. Does not push.
 argument-hint: "<PROJECT-NUMBER> [extra instructions]"
 disable-model-invocation: true
 ---
 
 # Zoku Close
 
-Invoking this skill authorizes a local commit and closing the card. It does not authorize a push.
+Invoking this skill authorizes closing after validation and, only when the commit policy permits it, a local commit of the card's files. An explicit no-commit instruction always wins. It never authorizes a push.
 
-Read [shared rules](../zok-plan/zok-common.md) and follow Start.
+Read [shared rules](../zok-plan/zok-common.md) and follow Start, including Commit policy.
 
-1. Require a card in `review` with `Validation: PASSED` on the first summary line and all required scenarios passed. Otherwise stop and name the skill to run next.
-2. Look at `git status` and the diff. Stop if there are changes this card did not make.
-3. Commit only this card's changes, with the card identifier in the message. Ask if file ownership is unclear.
-4. With one `update_card` call, add the commit hash to the summary and set the status to `done`.
-5. Report the identifier and commit hash.
+1. Require `review`, first summary line `Validation: PASSED`, and evidence that all required scenarios passed on the current artifacts. Unresolved acceptance failures, missing/blocked/waived checks, or edits after testing stop closure; name the stage needed next. Do not rewrite the deliverable or repair defects yourself.
+2. Read the supplied run baseline (starting HEAD, index/worktree, approved file scope, external revisions). Also capture HEAD and index/worktree immediately before your own actions. If no run baseline was supplied, establish the current state without claiming attribution for earlier commits. Inspect diffs and external-artifact revisions against tested evidence. Leave unrelated changes untouched and unstaged. A combined commit is fine when every file is in the approved scope; ask only about unrelated files or secrets. Do not rerun tests unless the tested revision is stale or the tree changed since testing.
+3. Apply the explicit policy, or the shared default:
+   - **`no-commit`:** no Git writes—no stage, commit, amend, or index cleanup. For a page-only card, confirm the saved external artifact and test evidence. If repository changes are required but uncommitted, leave them as instructed and record their paths; do not invent a commit requirement.
+   - **`commit-allowed`:** commit only approved card-related changes if present; otherwise record why no new commit was needed.
+   - **`commit-required`:** commit only approved card-related changes, with the card key in the message. Require a verified card commit; if an appropriate already-existing commit contains the tested changes, inspect and record it instead of making an empty commit. If no card changes or appropriate commit exist, stop on the discrepancy.
+   Never use blanket staging or include unrelated files. Never make an empty commit to satisfy a workflow rule.
+4. Verify your actions: inspect new commits and their paths, final HEAD and index/worktree, and external artifacts. Under `no-commit`, HEAD and index must match your pre-close baseline; compare the run baseline too when supplied. A clean tree alone does not prove no commit occurred. Unexpected changes stop closure; report them without reverting user work.
+5. In one guarded `update_card` call, preserve a short result and evidence pointers, add commit hash(es) or `No commit: <policy and reason>`, and move to `done`. Do not copy the full Tester report. If this fails after a commit, report the commit and failed transition; do not recommit blindly.
+6. Send your terminal report: identifier, status, policy, hash(es) or no-commit reason, evidence checked, and unresolved non-blocking notes. Stop.
 
-Do not push or open a pull request. If a step fails, stop and say what succeeded.
+Do not push, open a pull request, change acceptance criteria, or count waived/unrun checks as passed. On failure, say what succeeded and what remains.

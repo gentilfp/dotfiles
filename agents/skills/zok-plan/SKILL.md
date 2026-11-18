@@ -14,6 +14,7 @@ Read [shared rules](zok-common.md) and follow Start.
 1. If a Zoku page titled `<PROJECT-NUMBER> diagnosis` exists, read it with `get_page` and use it as context. Then inspect the relevant code, callers, and tests. Use CodeGraph when indexed; otherwise use focused search. Look up facts yourself.
    - Trace the affected flow from its entry point to the behavior being changed. Identify the current behavior, likely edit points, existing helpers or patterns to reuse, and relevant tests.
    - Read repository instructions and check manifests/scripts for the actual validation commands. Record verified paths and symbol names; do not invent files, APIs, commands, or diagnosis conclusions.
+   - Check every claim that something needs no change against the file, and record the `file:line`. For a new route or endpoint, read the middleware or proxy and its matcher or exemptions before saying it is unaffected.
    - Investigate only enough to produce a reliable plan. Do not implement or run destructive checks. If a critical fact cannot be verified, resolve it before saving; do not disguise a guess as an instruction.
 2. Grill the user until you understand the feature deeply. Map the feature as a design tree: every decision branches into the decisions that depend on it. Work the tree in rounds.
    - The frontier is every open decision whose prerequisites are already settled. Ask the whole frontier in one round. A question that depends on another open question in the same round belongs to a later round.
@@ -60,9 +61,6 @@ Use the following headings in order. Fill them with concrete instructions, not t
 - Name the test file or suite to extend, the concrete scenarios to cover, and expected results. Map each acceptance criterion to a test or a specific manual check; cover the happy path and relevant failure/regression cases.
 - Give exact repository-supported commands and the working directory when not the root. Distinguish commands to run from checks already run by the planner. Never claim an unrun check passed.
 - When automated coverage is unavailable, give reproducible manual steps and expected outcomes. Name any known environment prerequisite or validation limitation explicitly.
-
-**Completion**
-- Remind the implementer to follow `zok-implement`: leave changes uncommitted, run the listed checks, and record results and unresolved issues in the card summary. Move to `review` when ready for testing, never to `done`.
 
 Aim for roughly 5,000–7,500 characters for a typical prompt, not a hard cap or a minimum. A small fix can be shorter; a complex card can be longer when every detail helps execution. Remove repetition, transcripts, code dumps, and speculative detail before removing requirements, code anchors, or checks. Do not restore a 10k-character boilerplate or split one card into several without user approval.
 

@@ -1,80 +1,87 @@
 ---
 name: zok-orchestrate
-description: Orchestrate one planned Zoku card through implement, test, and close using independent worker agents. Does not push.
+description: Orchestrate one planned Zoku card through implement, independent testing, and close using the default worker profile unless overridden. Does not push.
 argument-hint: "<PROJECT-NUMBER> [extra instructions]"
 disable-model-invocation: true
 ---
 
 # Zoku Orchestrate
 
-You are the orchestrator. Run the card's implementation, testing, and closing in independent worker agents; do not do those stages yourself. Own coordination, transitions, approvals, and decisions. Read [shared rules](../zok-plan/zok-common.md) and follow Start.
+Own coordination and evidence, not implementation, testing, or closing. Run those stages in separate workers. Invoking this skill authorizes the default profile and bounded escalation below; do not ask the user to choose models again.
 
-How to start workers, send briefs, and read results is in [agent runtime](../zok-plan/agent-runtime.md): follow "Orchestrating workers", or the alternative-runtime section at the end of that file when only that runtime's tools are available. If the worker tools are unavailable, stop and explain.
+Read [shared rules](../zok-plan/zok-common.md) and follow Start. Read [agent runtime](../zok-plan/agent-runtime.md), especially "Orchestrating workers" and "Default orchestration profile". Higher-priority host instructions govern tool use. If worker tools are unavailable, use the bounded recovery there, then stop and explain; do not do worker stages yourself.
 
-## Review before launch
+## Analyze
 
-Fetch the card and relevant pages, check dependencies, the repository, and Git status. Leave unrelated changes alone. Follow the shared five-column lifecycle: start Implement for `scoped` or `doing`, Test for `review` without `Validation: PASSED`, or Close for `review` with all validation passed. For an already planned `backlog`, start Implement; otherwise return to the user for `zok-plan`. Do not run planning yourself.
+Send a short status line before long analysis. Keep this proportional to the card; do not redo the plan or read every source the workers will need.
 
-Explain the card in plain language using this compact format:
+1. Fetch the card and relevant pages. Confirm dependencies are done. Record checkout, branch, starting HEAD, working-tree/index state, and unrelated changes. For external pages, record identifiers and revisions or save snapshots when available. Leave unrelated changes alone. If a coordinator launched you, confirm now that its report-back tool works; if not, stop before Implement.
+2. Pick the start stage: Implement for `scoped` or `doing`; Test for `review` without current complete validation; Close for `review` with all required validation passed on the current artifacts. A planned `backlog` starts at Implement. Otherwise return to `zok-plan`; never plan yourself.
+3. Classify the deliverable as **code/app**, **content-only**, or **mixed**. Check the riskiest planned assumption against the actual source. Cite `file:line` for code, or page ID/heading, PDF page/exercise, or a source quote for content. If the plan's premise is wrong, return to `zok-plan`.
+4. Check migration, deploy, and manual-command claims against real entrypoints, scripts, or config. Mark unchecked claims unverified; never pass them on as established facts. User-only environment changes still require the user.
+5. Resolve the test contract **before launch**:
+   - App deliverables: exercise the real app in at least one appropriate simulator/emulator for mobile, or its actual browser/CLI surface. Verify the exact target route, prerequisites, lock state, and test account now—not just app launch. For visual work, take one real screenshot now, and tell the user upfront which checks may need them. For a screen the card creates, verify the existing entry path and state the new segment is pending implementation; confirm it before Test.
+   - Content-only with no app representation: review the saved artifact against authoritative sources using a page/source checklist. No simulator is required by default. Reading the Implementer's claims is not validation.
+   - Mixed: validate both. An unrelated app regression check never substitutes for missing target coverage.
+   - Explicit user requirements override these defaults. If a named simulator target does not exist or a required method cannot run, disclose the conflict and ask once, together with the analysis. Do not silently substitute or waive it. Separate optional exploratory checks from required scenarios; user-required extras remain required.
+6. Set the **commit policy** using shared rules: content-only with no repository changes defaults to `no-commit`; repository changes default to `commit-required`; explicit user restrictions win. State the approved file scope before Close. A clean tree does not prove there were no commits.
+
+Report briefly:
 
 ```text
 Ticket: <key> — <title>
-Goal: <what the card achieves>
-Plan: <brief summary of the planned changes>
-Complexity: <small / medium / large> — <why, based on scope, dependencies and risk>
-Validation: <happy path and the most important user-facing scenarios>
+Goal / Plan: <short summary>
 Start at: <Implement / Test / Close> — <why>
+Type / Complexity: <code/app / content-only / mixed> / <small / medium / large>
+Risk: <riskiest assumption + source evidence>
+Tests: <required scenarios, exact routes or artifact/source checklist; any unavailable route>
+Commit policy: <no-commit / commit-allowed / commit-required; file scope>
+Models: <resolved profile and evidence labels; conditional Terra/Sol>
 Open decisions: <only if needed>
 ```
 
-Choose the happy path and the other most important user-facing scenarios. Use one test batch, or two if there are more than four scenarios. Do not repeat checks covered by the Implementer's specs, lint, or build.
+Use one primary test batch. Split only for different tools or more than four scenarios. Do not rerun the Implementer's passing specs, lint, or build, or the Tester's suite, without a stated reason such as stale evidence.
 
-## Workers and approval
+## Models and authorization
 
-Roles are Implementer, Tester, Closer, and Decision Advisor. The agent, model, and reasoning for each come from "Worker roles" and "Model catalog" in the agent runtime file. Use the default for each role unless the user overrides it. A `large` card uses the Implementer variant that file names for it. Do not restate or invent a model here.
+Use the runtime's **Default orchestration profile**, with prompt overrides applied per role. Preflight only the needed roles; check conditional roles before their first launch. Show the resolved selection once and continue without a green-light round trip when there are no open decisions. The current orchestrator session stays on its current model; Sonnet is the user's preferred orchestrator, not a reason to switch sessions automatically.
 
-If a catalog entry has a value marked "to confirm", do not propose it. Ask the user for the value first.
+Missing/ambiguous overrides or unavailable selections require one grouped question. Never silently substitute a provider, model, or unsupported reasoning value. Label settings as requested, configured, execution-confirmed, or unverified as the runtime describes.
 
-Show the proposed selections with the plan so one green light approves both; do not ask the user to type them again. Include only the stages needed, one Tester line per batch, and an Advisor only if a decision needs one:
+### Preauthorized independent testing
 
-```text
-Implementer: <agent / model / reasoning>
-Tester <batch>: <agent / model / reasoning>
-Closer: <agent / model / reasoning>
-Decision Advisor: <agent / model / reasoning; only if needed>
-Approval: <green light or changes>
-```
+Use the profile's independent Tester for a targeted second opinion when acceptance-critical content needs subjective/visual judgment, primary evidence is uncertain or contradictory, a fix affects previously validated behavior, or your spot-check contradicts a PASS. State the trigger before launch. Use at most one independent round per artifact revision, within the same fix-attempt budget. Do not automatically duplicate every batch. Give sources and criteria, not the primary Tester's expected answers. Known acceptance failures remain FAIL; fix them and return the card to `review` before another `$zok-test` round. Never use a second opinion to vote a demonstrated acceptance failure into a pass.
 
-If a selection is unavailable, tell the user and ask for a replacement. No automatic model escalation or fallback. Never switch unasked.
+### Preauthorized Advisor
 
-Discuss the plan as needed. Start no worker, including an Advisor, until the user approves its role and model and gives the plan the green light.
+Use the profile's read-only Advisor for a substantive in-scope technical decision, or a confirmed blocker that survives one bounded setup-repair attempt. Give checked evidence, constraints, options, and the question; request rationale, risks, and verification steps. It may not edit files or Zoku, change acceptance criteria, waive tests, grant permissions, or expand scope. Record consequential decisions. Allow one Advisor consultation per distinct blocker/decision; do not loop on the same exhausted blocker.
 
-## Run the stages
+## Run
 
-Create a fresh worker per role and per Tester batch, scoped to this card only. Never reuse a worker across cards, and never use delegated child tasks. Keep stages sequential in the same project, branch, and checkout; no new branches or worktrees and no concurrent repository writers. After dispatching work or answering a worker, end your turn. Do not poll.
+Use fresh workers per role and Tester batch, scoped to this card. Stages run sequentially in the same checkout with no new branches/worktrees and no simultaneous writers. Workers never delegate. The runtime specifies host-native task/thread mechanisms and fix handoffs.
 
-Start every brief with the explicit skill call and card key, in the form the agent runtime file gives: `$zok-implement <card-key>`, `$zok-test <card-key>`, or `$zok-close <card-key>`. Repeat the call when sending a fix or revalidation brief. Read-only Advisor briefs do not invoke a stage skill.
+Use its Brief template. Include `$zok-implement <key>`, `$zok-test <key>`, or `$zok-close <key>` on every stage/fix/revalidation brief. Workers fetch the card themselves. Reference the card's Verification section and record deviations rather than copying it. Include test method, permissions, commit policy, and artifact revision. Do not leak your proposed answers into Tester briefs. Record user overrides as deviations, without weakening required checks.
 
-Give each worker the card key and ID, checkout and branch, assigned skill (or read-only advisory role), relevant Zoku pages, constraints, the previous stage's concise result, and the expected output. Do not forward conversation history. Require it to fetch the card itself, read its fields and relevant pages, and report missing access or conflicting definitions. If Zoku access fails, repair the session within existing permissions or report the exact blocker; never guess or weaken permissions.
+After launch, compare configured selection with approval; stop on a confirmed mismatch. Missing runtime evidence is unverified, not a mismatch or proof of execution. Send a short status line before long waits and follow the host's wait/notification instructions. No polling or duplicate launches on timeout.
 
-Workers must not start or contact other workers. They report only to the orchestrator, as the agent runtime file describes. A worker sends its final report after all stage actions and Zoku updates, then ends its turn, and repeats the same summary in its final answer: **status, changes, evidence, blockers, next steps**. A question is not a report: the worker asks, then ends its turn until the orchestrator replies. No routine progress messages or verbose logs unless requested. No worker may commit or close except the Closer; none may push.
+On completion, read the worker's terminal report once, check the card's short stage result, and inspect the relevant evidence. A question, progress message, or card transition alone is not completion. Cache unchanged prompts/pages; use lightweight status reads for status-only checks and refresh after mutations.
 
-On a worker's result, collect it and verify it against the recorded run. Handle each result once. A question or progress message is not stage completion. Confirm the worker finished before starting another stage.
+1. **Implement:** `doing` → `review`, `Validation: PENDING`. Check reported manual steps against actual scripts/config; stop for user-only actions before Test.
+2. **Test:** required scenarios report `PASS`, `FAIL`, or `BLOCKED` with criterion, artifact revision, method, and evidence. An acceptance-criterion violation, material contradiction, or incorrect intended behavior is FAIL—not a non-blocking note. Missing required evidence cannot pass. Only outside-acceptance issues that do not impair correctness/use may be notes. Record actionable follow-ups without inventing new cards.
+3. **Review gate:** spot-check at least the highest-risk acceptance claim directly against the saved artifact/source or app evidence, not just the Tester summary. Inspect visual evidence for visual claims. Resolve blocking findings; apply the independent-testing triggers above. Any post-test edit invalidates affected passes and requires targeted revalidation with a fresh Tester, even for small fixes. Do not edit the deliverable yourself.
+4. **Close:** only after all required checks pass on current artifacts. Require the Closer's terminal report; compare final HEAD, new commits and their paths, index/worktree, and external artifact state against the baseline and approved scope. Under `no-commit`, HEAD and index must be unchanged. Under `commit-required`, inspect the card's commit(s), not merely `git log -1`. Confirm the card is `done`; record hashes or an explicit no-commit reason. Unexpected Git writes stop closure/reporting as successful; do not undo them automatically.
 
-1. **Implement:** Invoke `$zok-implement <card-key>`; move to `doing` before editing and `review` with `Validation: PENDING` when ready. Report changes and checks. If the Implementer reports a new migration or another manual environment step, stop before Test and tell the user what to run.
-2. **Test:** Invoke `$zok-test <card-key>` in a fresh worker per batch, including revalidation. Run the real app and report `PASS`, `FAIL`, or `BLOCKED` for each scenario. Reading code or rerunning specs alone is not a pass. Keep the combined batch evidence in Zoku and `Validation: PENDING` while batches remain; set `PASSED` only when every required scenario passes on the current changes.
-3. **Close:** After all batches pass, invoke `$zok-close <card-key>` in a fresh worker. Confirm the card is done and record the commit hash. Do not push.
+## Failures and boundaries
 
-## Decisions
+- **FAIL:** send findings to the Implementer using the runtime's fix handoff; if starting at Test, create the Implementer on the first failure. After it returns to `review`, use a fresh Tester for failed and affected scenarios. Stop after two implementation fix attempts; escalation does not reset this budget.
+- **BLOCKED:** confirm setup blockers a second way outside the repo's script. Allow one worker one in-scope setup repair, then consult the preauthorized Advisor if useful. Apply only authorized advice; if still blocked, stop with evidence. Never widen permissions or kill processes you do not own.
+- **Required method unavailable:** stop with reproduction steps, a manual checklist, and a verified clean-build command if applicable. User-reported checks can count as PASS/FAIL, attributed to the user. Record an explicit waiver as `WAIVED` with reason, never as passed; it cannot yield `Validation: PASSED` or normal closure under this workflow.
+- **Decisions:** apply routine authorized choices. Ask before breaking changes, scope expansion, unavailable selections, missing necessary information, or human approvals. "Continue until closed" means persist within these boundaries, not force a pass.
+- **Follow-ups:** note genuinely non-blocking findings with evidence and disposition. New cards require user approval; ask for title-only `backlog` cards or link existing ones. Planning uses a separately approved Planner, not an invented default.
+- **Runtime errors:** preserve the exact error; follow bounded recovery, inspect known run state, and avoid duplicate mutations. Never fall back to doing the worker stage yourself.
 
-Create a read-only Decision Advisor worker only when a substantive decision arises and the user has approved its role and model. Provide evidence, constraints, options, and the question; request a recommendation, rationale, risks, and verification. It must not edit files or Zoku. The orchestrator decides, replies to the waiting worker, and records consequential decisions in Zoku, including status, impact, risks, and validation. Apply routine decisions within approved scope. Ask the user before a breaking change or scope expansion, or when required information or authorization is unavailable. Pending approvals are the user's to grant.
+Never change acceptance criteria to get a pass or count blocked, waived, or unrun checks as passed.
 
-## Failures and reporting
+## Report
 
-- **FAIL:** Confirm the Tester moved the card to `doing`. Send feedback to the existing Implementer for this card to preserve context; once it returns the card to `review`, rerun the failed batch with a fresh Tester. If starting at Test, create the Implementer on the first failure. Stop after two fix attempts. Invalidate earlier passes affected by the fix and revalidate those scenarios too.
-- **BLOCKED:** For a setup problem, allow one worker to fix it once. If still blocked or user input is needed, stop.
-- **Runtime failure:** Report the exact error. Inspect known worker and run state before retrying, and follow the recovery steps in the agent runtime file. Recheck the selection after an availability error and ask the user for a replacement. Never widen permissions or modes. Routine tool recovery does not consume a fix attempt.
-
-Do not change acceptance criteria to obtain a pass or count a blocked or unrun scenario as passed. A timeout is a checkpoint, not a failure.
-
-Report the card and status, each worker's role, agent, model and reasoning, and its ID or link, test results, commit hash, unresolved issues, and links to consequential decisions. For a blocker, include what was completed and remains unverified, the exact error, affected scenarios with reproduction steps and expected and observed behavior, relevant evidence, recovery attempts, and the action and next stage needed to resume. Do not expose secrets.
+Give card/status, short change and test results, spot-check evidence, any independent round/Advisor decision, and commit hashes or no-commit reason. Per worker give role, provider/model/reasoning with evidence labels, and the host-provided link or ID as required. State unresolved notes and unverified claims. For blockers include the exact error, affected scenarios, recovery attempts, and what is needed to resume. Redact secrets. Keep the card summary compact and link detailed evidence instead of copying worker reports.
