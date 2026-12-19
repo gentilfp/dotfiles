@@ -7,7 +7,7 @@
 #     project belongs in a repo-local .mise.toml / .tool-versions instead.
 [tools]
 ruby = "4.0.6"
-node = "24.20.0"
+node = "22.23.2"
 python = "3.13"
 go = "1.27"
 

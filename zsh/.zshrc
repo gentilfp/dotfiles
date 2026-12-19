@@ -95,4 +95,4 @@ export PATH=$PATH:$HOME/.maestro/bin
 export PATH="/Users/gentilfp/.minimax-code/bin:$PATH"
 
 # Launch PR reviewers picked by the Orca review queue: rv 2 3, rv 2 with opus
-alias rv="$HOME/Developer/workspace/scripts/review.sh"
+alias rv='"$HOME/labs-atlas/60-storyblok/scripts/review.sh"'
