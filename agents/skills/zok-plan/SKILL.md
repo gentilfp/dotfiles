@@ -16,17 +16,12 @@ Read [shared rules](zok-common.md) and follow Start.
    - Read repository instructions and check manifests/scripts for the actual validation commands. Record verified paths and symbol names; do not invent files, APIs, commands, or diagnosis conclusions.
    - Check every claim that something needs no change against the file, and record the `file:line`. For a new route or endpoint, read the middleware or proxy and its matcher or exemptions before saying it is unaffected.
    - Investigate only enough to produce a reliable plan. Do not implement or run destructive checks. If a critical fact cannot be verified, resolve it before saving; do not disguise a guess as an instruction.
-2. Grill the user until you understand the feature deeply. Map the feature as a design tree: every decision branches into the decisions that depend on it. Work the tree in rounds.
-   - The frontier is every open decision whose prerequisites are already settled. Ask the whole frontier in one round. A question that depends on another open question in the same round belongs to a later round.
-   - Ask with the native `AskUserQuestion` tool, not plain text. Each question gets 2 to 4 clickable options. Put your recommended answer first and end its label with "(Recommended)". The tool adds a free-text "Other" choice itself, so do not add one. Word each question so picking the recommended option means "yes".
-   - `AskUserQuestion` takes at most 4 questions per call. If the frontier is larger, ask the 4 most blocking ones first and the rest in the next call.
-   - After each round, recompute the tree. Answers settle some branches and unblock others. Ask the next round.
-   - Cover scope and non-goals, users and flows, edge cases and failure modes, data and interfaces, existing behavior that must not change, and how to verify it.
-   - Look up facts yourself, never ask the user for them. Read the code, the diagnosis page, and the card first. Ask only about decisions: scope, tradeoffs, unclear requirements.
-   - Stop when the frontier is empty and nothing is silently assumed. Then give a short summary of what you understood and ask the user to confirm it with one more `AskUserQuestion` (confirm, or tell me what is wrong). Do not go to step 3 before they confirm.
-   - Skip this step only when the card is already fully clear. Say so in one line.
+2. Resolve only decisions that change user-visible behavior, data, scope, verification, or risk. Look up facts in the card, code and history yourself.
+   - Ask independent decisions together, with a recommendation and 2 to 4 options when the host has a question tool; use concise plain text if it does not. Ask dependent decisions in a second round when needed.
+   - Cover relevant flows, failure cases, interfaces and preserved behavior. Do not ask routine coding choices or questions the sources answer.
+   - If a behavior-changing assumption remains, show the short shared understanding and ask for confirmation before saving. Otherwise record routine assumptions in the brief and continue. A fully clear card needs no question round.
 3. Draft both card fields using the contract below. Write for a capable but literal implementing agent that has the repository and card, but none of this conversation. Carry forward the decisions and diagnosis findings it needs; do not make it rediscover the design.
-4. Apply the handoff check below. Repair missing details before saving. If this reveals an unresolved user decision, return to step 2 rather than choosing silently.
+4. Apply the handoff check below. Reopen each cited `file:line` to confirm the claim and scan sibling callers and entry points for the same behavior. For a high-risk plan, request one fresh read-only plan reviewer when a reviewer route is available; resolve confirmed findings before saving. If this reveals an unresolved user decision, return to step 2.
 5. Save `description` and `prompt` together with Zoku MCP `update_card`. For a `backlog` card, explicitly include `status: "scoped"` and `expectedStatus: "backlog"` in that same call; saving the text alone does not complete planning. Preserve an existing `scoped`, `doing`, or `review` status when replanning. Follow the shared transition guard and preserve unrelated fields. Then use `get_card` to verify both saved fields and the expected status. If the card is still in `backlog` or the save/read fails, report planning as incomplete with the exact blocker; do not claim success.
 6. Report the card identifier, verified column/status, and acceptance criteria briefly. Stop.
 
@@ -41,8 +36,10 @@ Write the goal as one plain line, then usually 2 to 5 observable acceptance crit
 Use the following headings in order. Fill them with concrete instructions, not template placeholders. A tiny change may need only one bullet per heading; omit an inapplicable heading rather than inventing work. Always include implementation steps and verification.
 
 **Context and decisions**
+- Start with `Risk: low | normal | high — <evidence-backed reason>` using the shared risk rules.
 - State the current behavior, the desired change, and the relevant confirmed decisions. Include the reason for a non-obvious choice when it prevents a plausible wrong implementation.
 - Summarize any diagnosis finding needed to make the change. A page link is supporting evidence, not a substitute for the finding.
+- Record routine assumptions explicitly. Do not silently settle behavior-changing decisions.
 
 **Code map**
 - Name the verified repository-relative paths and symbols to inspect or change, with each one's role. Include the closest existing implementation or test pattern to reuse.

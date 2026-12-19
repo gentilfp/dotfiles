@@ -1,8 +1,9 @@
 # Shared agent setup
 
 `agents/` is the source of truth for personal skills. One Bash script,
-`sync.sh`, links every skill in `skills/` into the skill directory of each
-harness, so adding a skill is a one-step operation.
+`sync.sh`, links every skill in `skills/`, and every skill inside each root
+listed in `external-skills.txt`, into the skill directory of each harness, so
+adding a skill is a one-step operation.
 
 ## Daily use
 
@@ -35,11 +36,40 @@ Behaviour:
 
 - Add a skill: create `skills/<name>/SKILL.md`, run `--apply`.
 - Remove or rename one: the next `--apply` unlinks it from every harness.
-- Only symlinks that resolve into this repository's `skills/` directory are
-  replaced or removed. A real file or directory with a skill's name is an
-  error, never an overwrite; unrelated files, directories, and links are left
-  alone.
+- Only symlinks that resolve into this repository's `skills/` directory or into
+  a listed external root are replaced or removed. A real file or directory with
+  a skill's name is an error, never an overwrite; unrelated files, directories,
+  and links are left alone.
+- A skill name must be unique across `skills/` and every external root; a clash
+  fails before anything is written.
+- `--exclude` applies to external skills too, and excluding every skill is a
+  valid profile: it unlinks them instead of failing.
 - The script is idempotent and needs no Python, `uv`, or network access.
+
+## External skills
+
+Skills that live outside this repository are listed by *root* in
+`agents/external-skills.txt`, one absolute or `~/` path per line. Every
+immediate subdirectory of a root with a `SKILL.md` is linked by name, so adding
+or renaming a skill inside the root needs no edit to the list.
+
+```sh
+# agents/external-skills.txt
+~/Library/CloudStorage/GoogleDrive-.../personal-workspace/ai-skills
+```
+
+- Links into a listed root belong to `sync.sh`: when a skill disappears from the
+  root, the next `--apply` unlinks it everywhere.
+- Removing a root from the list leaves its links behind, because they are no
+  longer owned. Delete those by hand.
+- A root that is not mounted (for example Google Drive before login) is reported
+  on stderr and skipped; `--apply` and `--check` still succeed.
+- Relative paths in the list are rejected with a warning; the working directory
+  of the caller is never used.
+
+Current external root: the personal workspace skills (`my-learn`, `my-wrap-up`)
+in `ai-skills/` on Google Drive. Those links are absolute, so they break while
+Drive is not mounted.
 
 ## Shared instructions
 
@@ -82,7 +112,7 @@ Board: Backlog (`backlog`) → Scoped (`scoped`) → In Progress (`doing`) → R
 
 1. `zok-plan`: save the goal and acceptance criteria in the card description, and a grounded implementation brief in its prompt: code pointers, ordered changes, boundaries, and concrete verification. Move `backlog` to `scoped`; preserve later stages when replanning.
 2. `zok-implement`: move to `doing`, build it, run checks, and save a short summary. Leave changes uncommitted; move to `review` when ready for testing.
-3. `zok-test`: in a fresh session, check each acceptance criterion. PASSED stays in `review`; FAILED returns to `doing`. Blocked or incomplete validation stays in `review` with PENDING.
+3. `zok-test`: in a fresh session, review the diff and check each acceptance criterion against the actual deliverable. PASSED stays in `review`; FAILED returns to `doing`. Blocked or incomplete validation stays in `review` with PENDING.
 4. `zok-close`: require `review` and all validation passed on current artifacts, check evidence and Git state, enforce the commit policy, then move to `done`. Record hashes or an explicit no-commit reason. No push.
 
 Failures return to `zok-implement`. The other skills are optional:
@@ -92,24 +122,22 @@ Failures return to `zok-implement`. The other skills are optional:
 | `zok-decompose` | Idea too big for one card | Writes a spec and 3 to 7 ordered cards after approval | Project and idea | `Spec:` page, backlog cards | `zok-plan` on the first card |
 | `zok-diagnose` | Bug with unknown cause | Reproduces, tests hypotheses, does not fix | Bug card, logs | `<ID> diagnosis` page | `zok-plan` on the same card |
 | `zok-retro` | A card taught something | Proposes up to five setup updates, applies approved ones | Card | Retro note, small edits | None |
-| `zok-orchestrate` | A planned card should run without you switching sessions | Uses the standing model profile (unless overridden), sequential workers, evidence gates, and bounded escalation | Planned card | Card in `done`, verified commit or no-commit reason | None |
+| `zok-orchestrate` | A planned card should run without you switching sessions | Uses sequential workers with the current agent and its host default model, evidence gates, and bounded escalation | Planned card | Card in `done`, verified commit or no-commit reason | None |
 
 Shared rules live in `skills/zok-plan/zok-common.md`. Runtime-specific
-instructions (sub-agents, browser, reporting back, model tiers) live in
+instructions (sub-agents, browser, reporting back) live in
 `skills/zok-plan/agent-runtime.md`; it is the only file to edit when the agent
 runtime changes. Specs, diagnoses, and retros live in Zoku, not in project
 repositories. Individually invoked stages do not delegate by default;
 `zok-orchestrate` explicitly authorizes sequential stage workers.
 
-For everyday orchestration, use `$zok-orchestrate ABC-12`. The runtime's
-**Default orchestration profile** selects Pi/DeepSeek Flash at max for implement
-and primary test, Codex/Terra at high for conditional independent checks,
-Codex/Sol at medium for conditional advice, and OpenCode/DeepSeek Flash free
-at max for Close. The current orchestrator stays unchanged (normally Sonnet).
-Override only what differs in the prompt; unavailable choices never fall back
-silently. App cards use the actual app route; content-only cards use saved
-artifacts and authoritative sources. Content-only cards without repo changes
-close with `no-commit`; repo-changing cards default to `commit-required`.
+For everyday orchestration, use `$zok-orchestrate ABC-12`. Stage workers use
+the orchestrator's agent with its host default model unless you explicitly
+request a different one; unavailable choices never fall back silently. Risk determines
+whether a plan reviewer or second opinion is useful. App cards use the actual
+app route; content-only cards use saved artifacts and authoritative sources.
+Content-only cards without repo changes close with `no-commit`; repo-changing
+cards default to `commit-required`.
 
 Existing skill symlinks pick up edits without relinking. Start a fresh session
 for the next card (or reload skills where supported); an already-loaded skill

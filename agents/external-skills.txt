@@ -1,0 +1,16 @@
+# Skill roots outside this repository, one absolute or ~/ path per line.
+# Blank lines and # comments are ignored.
+#
+# Every immediate subdirectory of a root that has a SKILL.md is linked into each
+# harness, so adding or renaming a skill inside the root needs no edit here.
+# Links pointing into a listed root belong to agents/sync.sh and are unlinked
+# when the skill disappears. Removing a root from this file leaves its links
+# behind, because they are no longer owned; delete those by hand.
+#
+# A root that is not mounted is reported and skipped, never fatal.
+
+# Personal workspace skills (Google Drive; links break while Drive is unmounted).
+~/Library/CloudStorage/GoogleDrive-labsfelipegentil@gmail.com/My Drive/personal-workspace/ai-skills
+
+# Personal skills (labs-atlas, symlink to Google Drive; the my-* skills live here now).
+~/labs-atlas/_system/ai-skills

@@ -15,7 +15,7 @@ tab_bar_right = [
 delivery = "terminal"
 
 [theme]
-name = "dracula"
+name = "terminal"
 auto_switch = false
 
 [worktrees]
@@ -38,3 +38,6 @@ rows = [
   ["state_icon", { token = "agent", bold = true }, "state_text"],
   ["workspace"],
 ]
+
+[ui.sound]
+enabled = false

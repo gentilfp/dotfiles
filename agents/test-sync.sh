@@ -119,6 +119,72 @@ expect "failed run changes nothing" '[[ -L "$HOME/.agents/skills/alpha" ]]'
 mv "$sync_dir/skills.off" "$src"
 expect "recovers once skills return" 'run --check >/dev/null'
 
+# 11. External skill roots listed in external-skills.txt.
+ext="$HOME/drive/skills"
+mkdir -p "$ext/my-one" "$ext/my-two" "$ext/notes"
+printf '# my-one\n' >"$ext/my-one/SKILL.md"
+printf '# my-two\n' >"$ext/my-two/SKILL.md"
+printf 'not a skill\n' >"$ext/notes/README.md"
+printf '# external roots\n\n~/drive/skills\n' >"$sync_dir/external-skills.txt"
+run --apply >"$tmp/ext"
+expect "external skill linked in every target" \
+  '[[ -L "$HOME/.agents/skills/my-one" && -L "$HOME/.claude/skills/my-one" && -L "$HOME/.pi/agent/skills/my-one" && -L "$HOME/.config/opencode/skills/my-one" ]]'
+expect "external link points at the root" '[[ "$(readlink "$HOME/.claude/skills/my-one")" == "$ext/my-one" ]]'
+expect "external link reported with its source" \
+  'grep -q "link:   $HOME/.pi/agent/skills/my-two -> $ext/my-two" "$tmp/ext"'
+expect "external non-skill directory ignored" '[[ ! -e "$HOME/.agents/skills/notes" ]]'
+expect "external links count as in sync" 'run --check >/dev/null'
+expect "repeat run is a no-op with externals" 'run | grep -q "already in sync"'
+
+mkdir -p "$ext/my-three"
+printf '# my-three\n' >"$ext/my-three/SKILL.md"
+expect "skill added to a root is drift" '! run --check >/dev/null'
+run --apply >/dev/null
+expect "skill added to a root is linked" '[[ -L "$HOME/.agents/skills/my-three" ]]'
+rm -rf "$ext/my-three"
+run --apply >"$tmp/ext-prune"
+expect "skill removed from a root is unlinked" \
+  '[[ ! -L "$HOME/.agents/skills/my-three" && ! -L "$HOME/.claude/skills/my-three" ]]'
+expect "external prune is reported" 'grep -q "unlink: $HOME/.claude/skills/my-three" "$tmp/ext-prune"'
+
+ln -s "$ext/ghost" "$HOME/.agents/skills/ghost"
+run --apply >/dev/null
+expect "stale link into a root pruned" '[[ ! -L "$HOME/.agents/skills/ghost" ]]'
+
+run --apply --exclude 'my-*' >/dev/null
+expect "external exclude unlinks" '[[ ! -L "$HOME/.agents/skills/my-one" ]]'
+expect "external exclusion is drift" '! run --check >/dev/null'
+run --apply >/dev/null
+expect "external skills return after exclude" '[[ -L "$HOME/.agents/skills/my-one" ]]'
+
+mkdir -p "$ext/alpha"
+printf '# alpha\n' >"$ext/alpha/SKILL.md"
+expect "duplicate skill name fails loudly" '! run --apply 2>/dev/null'
+expect "duplicate name changes nothing" '[[ "$(readlink "$HOME/.agents/skills/alpha")" == "$src/alpha" ]]'
+rm -rf "$ext/alpha"
+
+printf 'drive/skills\n' >"$sync_dir/external-skills.txt"
+run >"$tmp/ext-rel" 2>"$tmp/ext-rel-err"
+expect "relative root rejected" 'grep -q "relative external root" "$tmp/ext-rel-err"'
+expect "relative root changes nothing" '[[ -L "$HOME/.agents/skills/my-one" ]]'
+
+printf '~/drive/gone\n' >"$sync_dir/external-skills.txt"
+run --apply >"$tmp/ext-gone" 2>"$tmp/ext-gone-err"
+expect "missing root warns" 'grep -q "not available" "$tmp/ext-gone-err"'
+expect "missing root is not fatal" 'run --check >/dev/null'
+expect "missing root prunes nothing" '[[ -L "$HOME/.agents/skills/my-one" ]]'
+rm "$sync_dir/external-skills.txt"
+expect "links from an unlisted root are left behind" '[[ -L "$HOME/.agents/skills/my-one" ]]'
+expect "unlisted root links do not fail --check" 'run --check >/dev/null'
+
+# 12. Excluding every skill is a valid machine profile, not an error.
+run --apply --exclude 'a*' --exclude 'b*' --exclude 'g*' >"$tmp/all-excluded"
+expect "excluding every skill succeeds" '[[ $? -eq 0 ]]'
+expect "excluding every skill unlinks all of them" '[[ ! -L "$HOME/.agents/skills/alpha" && ! -L "$HOME/.agents/skills/beta" ]]'
+expect "exclude-all profile settles" 'run --exclude "a*" --exclude "b*" --exclude "g*" | grep -q "already in sync"'
+run --apply >/dev/null
+expect "skills return after full exclusion" '[[ -L "$HOME/.agents/skills/alpha" && -L "$HOME/.agents/skills/gamma" ]]'
+
 printf '\n'
 if ((fail)); then
   echo "RESULT: failures"

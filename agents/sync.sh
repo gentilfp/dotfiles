@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Link every skill in skills/ into each harness skill directory.
+# Link every skill in skills/, and every skill inside each external root listed
+# in external-skills.txt, into each harness skill directory.
 #
 #   sync.sh                             preview changes
 #   sync.sh --apply                     create and refresh links
@@ -9,6 +10,7 @@ set -euo pipefail
 
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source_dir="$root/skills"
+external_file="$root/external-skills.txt"
 config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
 
 targets=(
@@ -66,98 +68,180 @@ fi
 
 shopt -s nullglob
 
-skills=()
-for dir in "$source_dir"/*/; do
-  name="${dir%/}"
-  name="${name##*/}"
-  [[ -f "$dir/SKILL.md" ]] || continue
-  skip=0
-  for pattern in ${excludes[@]+"${excludes[@]}"}; do
-    if [[ "$name" == $pattern ]]; then
-      skip=1
-      break
-    fi
-  done
-  if ((skip)); then
-    continue
-  fi
-  skills+=("$name")
-done
+# Desired skills, as parallel arrays: names[i] is linked from sources[i].
+names=()
+sources=()
 
-if ((${#skills[@]} == 0)); then
-  echo "sync.sh: no skills found under $source_dir" >&2
-  exit 1
-fi
-
-is_desired() {
-  local wanted="$1" name
-  for name in "${skills[@]}"; do
-    if [[ "$name" == "$wanted" ]]; then
+source_for() {
+  local wanted="$1" index
+  for ((index = 0; index < ${#names[@]}; index++)); do
+    if [[ "${names[index]}" == "$wanted" ]]; then
+      printf '%s\n' "${sources[index]}"
       return 0
     fi
   done
   return 1
 }
 
-# True when a symlink resolves into this repository's skills directory, which
-# means sync.sh created it and may remove it again.
-owned_link() {
-  local link="$1" raw dir resolved
+is_desired() { source_for "$1" >/dev/null; }
+
+add_skill() {
+  local name="$1" path="$2" pattern
+  for pattern in ${excludes[@]+"${excludes[@]}"}; do
+    if [[ "$name" == $pattern ]]; then
+      return 0
+    fi
+  done
+  if is_desired "$name"; then
+    printf 'sync.sh: skill name "%s" is provided by both %s and %s\n' \
+      "$name" "$(source_for "$name")" "$path" >&2
+    exit 1
+  fi
+  names+=("$name")
+  sources+=("$path")
+}
+
+repo_skills=0
+for dir in "$source_dir"/*/; do
+  name="${dir%/}"
+  name="${name##*/}"
+  [[ -f "$dir/SKILL.md" ]] || continue
+  repo_skills=$((repo_skills + 1))
+  add_skill "$name" "$source_dir/$name"
+done
+
+if ((repo_skills == 0)); then
+  echo "sync.sh: no skills found under $source_dir" >&2
+  exit 1
+fi
+
+# External roots: one absolute or ~/ path per line in external-skills.txt.
+# Blank lines and # comments are ignored. Every immediate subdirectory of a
+# root that has a SKILL.md is linked, and links pointing into a listed root
+# belong to this script, so adding, renaming or removing a skill inside the
+# root is picked up by the next --apply.
+external_roots=()
+
+if [[ -f "$external_file" ]]; then
+  while IFS= read -r line || [[ -n "$line" ]]; do
+    line="${line%%#*}"
+    line="${line#"${line%%[![:space:]]*}"}"
+    line="${line%"${line##*[![:space:]]}"}"
+    [[ -n "$line" ]] || continue
+    case "$line" in
+      "~") line="$HOME" ;;
+      "~/"*) line="$HOME/${line#\~/}" ;;
+    esac
+    if [[ "$line" != /* ]]; then
+      printf 'sync.sh: %s: ignoring relative external root "%s"; use an absolute or ~/ path\n' \
+        "${external_file##*/}" "$line" >&2
+      continue
+    fi
+    line="${line%/}"
+    duplicate=0
+    for existing in ${external_roots[@]+"${external_roots[@]}"}; do
+      if [[ "$existing" == "$line" ]]; then
+        duplicate=1
+        break
+      fi
+    done
+    if ((duplicate == 0)); then
+      external_roots+=("$line")
+    fi
+  done <"$external_file"
+fi
+
+for ext_root in ${external_roots[@]+"${external_roots[@]}"}; do
+  if [[ ! -d "$ext_root" ]]; then
+    printf 'sync.sh: external skill root not available, skipped: %s\n' "$ext_root" >&2
+    continue
+  fi
+  for dir in "$ext_root"/*/; do
+    name="${dir%/}"
+    name="${name##*/}"
+    [[ -f "$dir/SKILL.md" ]] || continue
+    add_skill "$name" "$ext_root/$name"
+  done
+done
+
+# Print the absolute path a symlink points at, resolving relative targets
+# against the link's own directory.
+resolved_link() {
+  local link="$1" raw dir
   raw="$(readlink "$link")" || return 1
   if [[ "$raw" == /* ]]; then
-    resolved="$raw"
-  else
-    dir="$(cd "$(dirname "$link")" 2>/dev/null && cd "$(dirname "$raw")" 2>/dev/null && pwd)" || return 1
-    resolved="$dir/$(basename "$raw")"
+    printf '%s\n' "$raw"
+    return 0
   fi
-  [[ "$resolved" == "$source_dir"/* ]]
+  dir="$(cd "$(dirname "$link")" 2>/dev/null && cd "$(dirname "$raw")" 2>/dev/null && pwd)" || return 1
+  printf '%s\n' "$dir/$(basename "$raw")"
+}
+
+# True when a resolved link points into this repository's skills directory or
+# into an available external root, which means sync.sh created it and may
+# remove it again.
+owned_link() {
+  local resolved="$1" ext
+  if [[ "$resolved" == "$source_dir"/* ]]; then
+    return 0
+  fi
+  for ext in ${external_roots[@]+"${external_roots[@]}"}; do
+    if [[ -d "$ext" && "$resolved" == "$ext"/* ]]; then
+      return 0
+    fi
+  done
+  return 1
 }
 
 kinds=()
 paths=()
+link_sources=()
 
 plan() {
   kinds+=("$1")
   paths+=("$2")
+  link_sources+=("$3")
 }
 
 for target in "${targets[@]}"; do
   if [[ -d "$target" ]]; then
     for entry in "$target"/*; do
       [[ -L "$entry" ]] || continue
-      owned_link "$entry" || continue
+      resolved="$(resolved_link "$entry")" || continue
+      owned_link "$resolved" || continue
       name="${entry##*/}"
-      if is_desired "$name" && [[ "$(readlink "$entry")" == "$source_dir/$name" ]]; then
+      if is_desired "$name" && [[ "$(readlink "$entry")" == "$(source_for "$name")" ]]; then
         continue
       fi
-      plan unlink "$entry"
+      plan unlink "$entry" ""
     done
   fi
 
-  for name in "${skills[@]}"; do
+  for ((index = 0; index < ${#names[@]}; index++)); do
+    name="${names[index]}"
     dest="$target/$name"
-    if [[ -L "$dest" && "$(readlink "$dest")" == "$source_dir/$name" ]]; then
+    if [[ -L "$dest" && "$(readlink "$dest")" == "${sources[index]}" ]]; then
       continue
     fi
     if [[ -e "$dest" && ! -L "$dest" ]]; then
       echo "sync.sh: $dest exists and is not a symlink; move it aside and re-run" >&2
       exit 1
     fi
-    plan link "$dest"
+    plan link "$dest" "${sources[index]}"
   done
 done
 
 if [[ -d "$legacy_dir" ]]; then
   leftovers=0
   for entry in "$legacy_dir"/*; do
-    if [[ -L "$entry" ]] && owned_link "$entry"; then
-      plan unlink "$entry"
+    if [[ -L "$entry" ]] && resolved="$(resolved_link "$entry")" && owned_link "$resolved"; then
+      plan unlink "$entry" ""
     else
       leftovers=1
     fi
   done
   if ((leftovers == 0)); then
-    plan rmdir "$legacy_dir"
+    plan rmdir "$legacy_dir" ""
   fi
 fi
 
@@ -168,11 +252,11 @@ while ((index < count)); do
   path="${paths[index]}"
   case "$kind" in
     link)
-      printf 'link:   %s -> %s\n' "$path" "$source_dir/${path##*/}"
+      printf 'link:   %s -> %s\n' "$path" "${link_sources[index]}"
       if ((apply)); then
         mkdir -p -- "${path%/*}"
         rm -f -- "$path"
-        ln -s "$source_dir/${path##*/}" "$path"
+        ln -s "${link_sources[index]}" "$path"
       fi
       ;;
     unlink)

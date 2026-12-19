@@ -90,3 +90,6 @@ export PATH="$HOME/.druk/bin:$PATH"
 # opencode
 export PATH=/Users/gentilfp/.opencode/bin:$PATH
 export PATH=$PATH:$HOME/.maestro/bin
+
+# MiniMax Code CLI
+export PATH="/Users/gentilfp/.minimax-code/bin:$PATH"
