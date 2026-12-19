@@ -111,8 +111,7 @@ for dir in "$source_dir"/*/; do
 done
 
 if ((repo_skills == 0)); then
-  echo "sync.sh: no skills found under $source_dir" >&2
-  exit 1
+  echo "sync.sh: no skills under $source_dir; external roots only" >&2
 fi
 
 # External roots: one absolute or ~/ path per line in external-skills.txt.

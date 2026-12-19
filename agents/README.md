@@ -10,7 +10,7 @@ adding a skill is a one-step operation.
 ```sh
 just agents-setup         # install missing tools and sync skills
 just agents-sync          # apply skill links; no tool changes
-just agents-sync-no-zoku  # same, but skip and unlink the zok-* skills
+just agents-sync-no-zoku  # same, with --exclude 'zok-*' (no zok-* skills are left; kept for old links)
 just agents-check         # exit nonzero if skill links have drifted
 ```
 
@@ -67,9 +67,12 @@ or renaming a skill inside the root needs no edit to the list.
 - Relative paths in the list are rejected with a warning; the working directory
   of the caller is never used.
 
-Current external root: the personal workspace skills (`my-learn`, `my-wrap-up`)
-in `ai-skills/` on Google Drive. Those links are absolute, so they break while
-Drive is not mounted.
+Current external roots: the personal workspace skills in `ai-skills/` on Google
+Drive, and `~/labs-atlas/_system/ai-skills`, where every skill of mine now lives
+with the `fpg-` prefix (`fpg-plan`, `fpg-wrap-up`, `fpg-learn` and the rest; index
+in its `README.md`). Those links are absolute, so they break while Drive is not
+mounted. `skills/` in this repository holds no skill today; `sync.sh` says so
+and goes on with the external roots only.
 
 ## Shared instructions
 
@@ -78,74 +81,20 @@ shared by the global harness instruction files (`~/.codex/AGENTS.md`,
 `~/.claude/CLAUDE.md`, `~/.pi/agent/AGENTS.md`,
 `~/.config/opencode/AGENTS.md`) and is applied to them by hand on each machine.
 
-## Zoku staged workflow
+## Ticket workflow (fpg skills)
 
-These are personal skills for Zoku projects, separate from any work setup.
-Manually invoke one skill at a time with the same card identifier (for example, `ABC-12`):
-
-```mermaid
-flowchart TD
-    A[Idea or task] --> B{Large or vague?}
-    B -- Yes --> C[/zok-decompose/]
-    C --> E[/zok-plan/]
-    B -- No --> E
-    E --> F[/zok-implement/]
-    F --> G[/zok-test/]
-    G -- FAILED --> F
-    G -- PASSED --> H[/zok-close/]
-    H --> I{Anything to learn?}
-    I -- Yes --> J[/zok-retro/]
-    I -- No --> K[Done]
-    J --> K
-```
-
-When a bug's root cause is unknown, diagnose before planning:
-
-```mermaid
-flowchart TD
-    A[Bug card] --> B[/zok-diagnose/]
-    B --> C[diagnosis page]
-    C --> D[/zok-plan/]
-```
-
-Board: Backlog (`backlog`) → Scoped (`scoped`) → In Progress (`doing`) → Review (`review`) → Done (`done`).
-
-1. `zok-plan`: save the goal and acceptance criteria in the card description, and a grounded implementation brief in its prompt: code pointers, ordered changes, boundaries, and concrete verification. Move `backlog` to `scoped`; preserve later stages when replanning.
-2. `zok-implement`: move to `doing`, build it, run checks, and save a short summary. Leave changes uncommitted; move to `review` when ready for testing.
-3. `zok-test`: in a fresh session, review the diff and check each acceptance criterion against the actual deliverable. PASSED stays in `review`; FAILED returns to `doing`. Blocked or incomplete validation stays in `review` with PENDING.
-4. `zok-close`: require `review` and all validation passed on current artifacts, check evidence and Git state, enforce the commit policy, then move to `done`. Record hashes or an explicit no-commit reason. No push.
-
-Failures return to `zok-implement`. The other skills are optional:
-
-| Skill | Use when | Does | Input | Output | Next |
-|---|---|---|---|---|---|
-| `zok-decompose` | Idea too big for one card | Writes a spec and 3 to 7 ordered cards after approval | Project and idea | `Spec:` page, backlog cards | `zok-plan` on the first card |
-| `zok-diagnose` | Bug with unknown cause | Reproduces, tests hypotheses, does not fix | Bug card, logs | `<ID> diagnosis` page | `zok-plan` on the same card |
-| `zok-retro` | A card taught something | Proposes up to five setup updates, applies approved ones | Card | Retro note, small edits | None |
-| `zok-orchestrate` | A planned card should run without you switching sessions | Uses sequential workers with the current agent and its host default model, evidence gates, and bounded escalation | Planned card | Card in `done`, verified commit or no-commit reason | None |
-
-Shared rules live in `skills/zok-plan/zok-common.md`. Runtime-specific
-instructions (sub-agents, browser, reporting back) live in
-`skills/zok-plan/agent-runtime.md`; it is the only file to edit when the agent
-runtime changes. Specs, diagnoses, and retros live in Zoku, not in project
-repositories. Individually invoked stages do not delegate by default;
-`zok-orchestrate` explicitly authorizes sequential stage workers.
-
-For everyday orchestration, use `$zok-orchestrate ABC-12`. Stage workers use
-the orchestrator's agent with its host default model unless you explicitly
-request a different one; unavailable choices never fall back silently. Risk determines
-whether a plan reviewer or second opinion is useful. App cards use the actual
-app route; content-only cards use saved artifacts and authoritative sources.
-Content-only cards without repo changes close with `no-commit`; repo-changing
-cards default to `commit-required`.
+The staged ticket skills that used to live in `skills/` (plan, implement, test,
+close, orchestrate, diagnose, decompose, retro) moved to
+`~/labs-atlas/_system/ai-skills` as `fpg-*` skills, merged with the work ones. The
+same skills run in every environment; an environment file holds the tracker,
+repos, delivery and remote-write rules. For Zoku projects that is
+`~/labs-atlas/_system/kitchen/environments/labs/environment.md`. The kitchen bots
+that run the skills in Orca groups are described in `~/labs-atlas/_system/kitchen/README.md`.
 
 Existing skill symlinks pick up edits without relinking. Start a fresh session
 for the next card (or reload skills where supported); an already-loaded skill
 may remain in an active session's context. Run `just agents-sync` only when
 installing or repairing links.
-
-Not built yet: `zok-arena` (compare approaches for an uncertain design) and
-`zok-parallel` (run independent cards in separate worktrees, merge one at a time).
 
 ## First machine / another computer
 

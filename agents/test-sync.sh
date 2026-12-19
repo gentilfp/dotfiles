@@ -112,10 +112,11 @@ expect "--exclude without a value rejected" '! run --exclude 2>/dev/null'
 expect "--apply with --check rejected" '! run --apply --check 2>/dev/null'
 expect "--help exits zero" 'run --help >/dev/null'
 
-# 10. A repository without skills fails loudly and changes nothing.
+# 10. A repository without skills says so and goes on with the external roots only.
 mv "$src" "$sync_dir/skills.off"
-expect "empty skills directory fails" '! run >/dev/null 2>&1'
-expect "failed run changes nothing" '[[ -L "$HOME/.agents/skills/alpha" ]]'
+expect "empty skills directory warns and goes on" 'run 2>&1 >/dev/null | grep -q "external roots only"'
+expect "preview without skills exits zero" 'run >/dev/null 2>&1'
+expect "preview changes nothing" '[[ -L "$HOME/.agents/skills/alpha" ]]'
 mv "$sync_dir/skills.off" "$src"
 expect "recovers once skills return" 'run --check >/dev/null'
 
