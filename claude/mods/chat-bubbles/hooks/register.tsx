@@ -13,11 +13,8 @@ export const register: Register = on => {
 
     const { Box } = $.ui.resolve(e)
 
-    // A long message stays off the left 30% (the engine's row refuses a Box with a width around it).
-    const left = Math.floor((e.viewport?.columns ?? 80) * 0.3)
-
     return (
-      <Box borderStyle="round" borderColor={BORDER} paddingX={1} marginTop={1} marginLeft={left} alignSelf="flex-end">
+      <Box borderStyle="round" borderColor={BORDER} paddingX={1} marginTop={1} alignSelf="flex-start">
         {/* The engine's row brings a blank line above it: pull it out of the box. */}
         <Box marginTop={-1}>{row}</Box>
       </Box>
