@@ -75,6 +75,7 @@ aerospace/aerospace.toml  AeroSpace tiling window manager
 leader-key/config.json  Leader Key launcher shortcuts
 agents/                 shared skills and instructions for Codex, Claude
                         Code, Pi, and OpenCode
+claude/mods/            Claude Code mods, linked into ~/.claude/skills
 ghostty/  nvim/         app configs (symlinked into ~/.config etc.)
 ```
 
