@@ -1,19 +1,6 @@
 {
   "packages": [
     {
-      "id": "herdr-chat",
-      "repo": "https://github.com/ChmaraX/herdr-chat",
-      "mods": [
-        "chat",
-        "chat-agents",
-        "chat-menu",
-        "chat-side",
-        "new-chat"
-      ],
-      "install": "curl -fsSL https://raw.githubusercontent.com/ChmaraX/herdr-chat/main/install.sh | sh -s -- --app --no-layout",
-      "notes": "Chat on cmd-i. --no-layout because layouts/main-folders.json is versioned here. Only claude-chat and pi-chat are logged in."
-    },
-    {
       "id": "herdr-gitview",
       "repo": "https://github.com/ChmaraX/herdr-gitview",
       "mods": [

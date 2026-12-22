@@ -1,6 +1,6 @@
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { exec, panes, props, run, terminals, theme, home, notify } from "herdr";
+import { panes, props, run, theme, home, notify } from "herdr";
 
 function icon(p, size, color) {
   if (!p?.icon) return null;
@@ -11,30 +11,6 @@ function folder(cwd) {
   if (!cwd) return "";
   const h = home();
   return cwd === h ? "~" : cwd.startsWith(h + "/") ? "~" + cwd.slice(h.length) : cwd;
-}
-
-// A herdr-chat pane has no terminal of its own: its agent runs in a hidden one, labeled with the
-// chat's id. Only the layout document says which chat a pane shows (panes() has no mod props).
-const REQUESTS = [
-  { jsonrpc: "2.0", id: 1, method: "hello", params: { generation: 1 } },
-  { jsonrpc: "2.0", id: 2, method: "doc.get", params: { name: "herdr-app" } },
-].map(r => `'${JSON.stringify(r)}'`).join(" ");
-
-async function chatOf(pane) {
-  const r = await exec("/bin/sh", ["-c", `printf '%s\\n' ${REQUESTS} | hc connect`]);
-  const doc = r.stdout.split("\n").filter(Boolean).map(l => JSON.parse(l)).find(m => m.id === 2)?.result?.value;
-  const find = n => (n?.id === pane ? n : (n?.children ?? []).map(find).find(Boolean));
-  for (const s of doc?.spaces ?? []) for (const t of s.tabs ?? []) {
-    const n = find(t.root);
-    if (n) return n.content?.props?.chat ?? null;
-  }
-  return null;
-}
-
-function chatTerminal(chat) {
-  if (!chat) return null;
-  return terminals().find(t => t.state === "live" && t.labels?.["herdr-chat.chat"] === chat
-    && t.labels?.["herdr-chat.role"] === "host")?.address ?? null;
 }
 
 function programInk(theme, background) {
@@ -58,19 +34,8 @@ function programInk(theme, background) {
 }
 
 export default class Pane extends View {
-  init(_props, cx) {
+  init() {
     this.hovered = false;
-    this.chat = null;
-    const pane = props()?.pane;
-    cx.spawn(async (cx) => {
-      // A new pane reaches the layout document a moment after it shows.
-      for (let i = 0; i < 20 && !this.chat; i++) {
-        const p = panes().find(p => p.pane === pane);
-        if (p && p.mod !== "chat") return;
-        if (p) this.chat = await chatOf(pane).catch(() => null);
-        if (this.chat) cx.notify(); else await cx.sleep(500);
-      }
-    });
   }
 
   button(t, id, icon, command, args) {
@@ -100,7 +65,7 @@ export default class Pane extends View {
     const name = p.name || ((p.program?.agent || p.program?.shell) && p.program.name) || title || p.program?.name || "terminal";
     const pic = icon(p.program, 14, p.focused ? t.foreground : t.dim);
     const st = p.status;
-    const terminal = p.terminal ?? chatTerminal(this.chat);
+    const terminal = p.terminal;
     return h_flex()
       .id(`pane-head-${pane}`)
       .size_full()
