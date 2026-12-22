@@ -1,14 +1,20 @@
 {
+  "layouts": {
+    "main-folders": {
+      "pane_gaps": "4"
+    }
+  },
   "zoom": 1,
   "sounds": {
     "enabled": false
   },
   "font": "Fira Code",
-  "font_size": 15,
+  "font_size": 14,
+  "font_weight": 400,
   "font_ligatures": false,
-  "terminal_line_height": 1.3,
+  "terminal_rtl": false,
+  "terminal_line_height": 1.2999999523162842,
   "terminal_cell_width": 1,
   "terminal_scroll_speed": 1,
-  "minimum_contrast": 4.5,
-  "font_weight": 400
+  "minimum_contrast": 4.5
 }
