@@ -25,6 +25,10 @@ doctor:
 herdr:
     ./herdr-app/sync.sh
 
+# (re)create only the Herdr app symlinks (backs up existing files; leaves other configs untouched)
+herdr-link:
+    ./herdr-app/sync.sh --link
+
 # pull latest, refresh packages, relink
 update:
     git pull --ff-only

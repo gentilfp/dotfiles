@@ -22,9 +22,10 @@ writes itself (`AGENTS.md`, `*.d.ts`, the mods Herdr ships).
 
 ## Keeping machines in sync
 
-Run `herdr-app/sync.sh` (also part of `just doctor`). It reports:
+Run `herdr-app/sync.sh` (also `just herdr` and part of `just doctor`). It reports:
 
-1. Versioned files that are not linked here. Fix: `just link`.
+1. Versioned files that are not linked here. Fix: `just herdr-link` (creates only the Herdr app symlinks with
+   backups; unlike `just link`, it does not touch unrelated configs like Leader Key).
 2. Packages in `third-party.json` missing here. Fix: run the package's `install`.
 3. Mods and layouts here that nobody tracks. A new third-party mod: add an entry to `third-party.json`. A mod or
    layout of your own: move it into this folder and add its link to `install.sh`. Something you don't want to
@@ -32,16 +33,23 @@ Run `herdr-app/sync.sh` (also part of `just doctor`). It reports:
 
 ### For an agent
 
-When asked to sync the Herdr app after a `git pull` of dotfiles:
+When asked to sync or configure the Herdr app on a machine:
 
-1. Run `~/dotfiles/herdr-app/sync.sh` and read the report.
-2. For a missing package, tell me what its `install` command does, then run it after my yes. Install with
-   `main-folders` on screen (`herdr-app status` shows the layout). Afterwards run `herdr-app check` on each of its
-   mods and `herdr-app status` (no errors).
-3. For an untracked mod, find where it came from (a clone's `git remote`, a `RECIPE.md`, its installer) and add an
-   entry to `third-party.json` with `id`, `repo`, `mods`, `install` and `notes`. Ask me when you can't tell.
-4. If an installer changed `keys.json` or the layout, that change is already in dotfiles (they are symlinks):
+1. In `~/dotfiles`, run `git pull --ff-only`.
+2. Read `~/.config/herdr-app/AGENTS.md` (the official app guide).
+3. Link **only** the Herdr app files by running `just herdr-link` (`~/dotfiles/herdr-app/sync.sh --link`), which
+   backs up any existing real file or directory to `*.bak-<timestamp>`. **Do not** run `just link` or
+   `./install.sh --link-only` — they also overwrite unrelated configs such as Leader Key.
+4. Run `~/dotfiles/herdr-app/sync.sh` and read the report.
+5. For each missing package from `third-party.json`, tell me what its `install` command executes and run it **only
+   after my yes**, with the `main-folders` layout on screen (`herdr-app status` shows the active layout).
+   Afterwards run `herdr-app check` on each of its mods.
+6. For any untracked mod or layout on this machine, inspect where it came from (a clone's `git remote`, a
+   `RECIPE.md`, its installer) and **ask me** whether it goes into `third-party.json` (with `id`, `repo`, `mods`,
+   `install` and `notes`), into `dotfiles/herdr-app/` (and `install.sh`), or into `"ignore"`.
+7. If an installer changed `keys.json` or the layout, that change is already in dotfiles (they are symlinks):
    show me the `git diff`.
-5. Run `sync.sh` again until it says "Herdr app in sync". Don't commit unless I ask.
-
-The guide to the app itself is `~/.config/herdr-app/AGENTS.md`.
+8. Finish when `~/dotfiles/herdr-app/sync.sh` says `"Herdr app in sync."` and `herdr-app status` reports no errors
+   (`"errors": []`). Do not create Space Folders directories (e.g. `LABS` in `~/labs-atlas`); I create those by
+   hand.
+9. Use `command cp` / `command rm`. Don't commit unless I ask.
