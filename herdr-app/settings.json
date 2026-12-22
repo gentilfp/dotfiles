@@ -1,15 +1,14 @@
 {
   "zoom": 0.8999999761581421,
   "sounds": {
-    "enabled": true
+    "enabled": false
   },
-  "font": "SF Mono",
-  "font_size": 14,
+  "font": "Fira Code",
+  "font_size": 15,
   "font_ligatures": false,
-  "terminal_line_height": 1,
+  "terminal_line_height": 1.3,
   "terminal_cell_width": 1,
   "terminal_scroll_speed": 1,
-  "ui_font": "SF Pro",
-  "minimum_contrast": 1,
+  "minimum_contrast": 4.5,
   "font_weight": 400
 }
