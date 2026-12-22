@@ -25,6 +25,19 @@
       ],
       "install": "git clone https://github.com/jankeesvw/herdr-space-folders ~/.local/share/herdr-space-folders && ln -sfn ~/.local/share/herdr-space-folders/mods/space-folders ~/.config/herdr-app/mods/space-folders",
       "notes": "Folders in the spaces list. Its folders (for example LABS) live in shared.json, which is not versioned: create them again by hand. To update: git pull in the clone, then restart Herdr."
+    },
+    {
+      "id": "herdr-web-browser",
+      "repo": "https://github.com/MattJColes/herdr-web-browser",
+      "mods": [
+        "herdr-web-browser",
+        "herdr-web-browser-picker",
+        "herdr-web-browser-settings",
+        "herdr-web-browser-theme",
+        "herdr-web-browser-toast"
+      ],
+      "install": "herdr plugin install MattJColes/herdr-web-browser --yes && ~/.local/bin/herdr-web-browser install-desktop && ~/.local/bin/herdr-web-browser install-cli && ~/.local/bin/herdr-web-browser install-browser",
+      "notes": "Browser pane for the Herdr app. Needs Rust (cargo). install-desktop adds the mods and binds cmd-shift-b in keys.json (versioned), so commit that change. install-browser downloads Chrome for Testing (about 200 MB). install-agents is not run: it edits the global config of Claude Code, Codex, OpenCode and Pi. To update: herdr plugin update, then install-desktop again."
     }
   ],
   "ignore": [
