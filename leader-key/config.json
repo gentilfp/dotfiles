@@ -13,6 +13,18 @@
       "value" : "/Applications/Helium.app"
     },
     {
+      "key" : "r",
+      "label" : "Radio Island",
+      "type" : "application",
+      "value" : "/Applications/RadioIsland.app"
+    },
+    {
+      "key" : "w",
+      "label" : "Whatsapp",
+      "type" : "application",
+      "value" : "/Applications/WhatsApp.app"
+    },
+    {
       "actions" : [
         {
           "key" : "z",
