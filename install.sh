@@ -87,8 +87,7 @@ dotfile_links() {
     "$REPO/zsh/.zshrc|$HOME/.zshrc" \
     "$REPO/zsh/.p10k.zsh|$HOME/.p10k.zsh" \
     "$REPO/aerospace/aerospace.toml|$HOME/.aerospace.toml" \
-    "$REPO/agents/statusbar/pi/moss-statusbar.ts|$HOME/.pi/agent/extensions/moss-statusbar.ts" \
-    "$REPO/leader-key/config.json|$HOME/Library/Application Support/Leader Key/config.json"
+    "$REPO/agents/statusbar/pi/moss-statusbar.ts|$HOME/.pi/agent/extensions/moss-statusbar.ts"
 }
 
 link_dotfiles() {

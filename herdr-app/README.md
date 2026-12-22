@@ -25,7 +25,7 @@ writes itself (`AGENTS.md`, `*.d.ts`, the mods Herdr ships).
 Run `herdr-app/sync.sh` (also `just herdr` and part of `just doctor`). It reports:
 
 1. Versioned files that are not linked here. Fix: `just herdr-link` (creates only the Herdr app symlinks with
-   backups; unlike `just link`, it does not touch unrelated configs like Leader Key).
+   backups; unlike `just link`, it does not touch unrelated configs).
 2. Packages in `third-party.json` missing here. Fix: run the package's `install`.
 3. Mods and layouts here that nobody tracks. A new third-party mod: add an entry to `third-party.json`. A mod or
    layout of your own: move it into this folder and add its link to `install.sh`. Something you don't want to
@@ -39,7 +39,7 @@ When asked to sync or configure the Herdr app on a machine:
 2. Read `~/.config/herdr-app/AGENTS.md` (the official app guide).
 3. Link **only** the Herdr app files by running `just herdr-link` (`~/dotfiles/herdr-app/sync.sh --link`), which
    backs up any existing real file or directory to `*.bak-<timestamp>`. **Do not** run `just link` or
-   `./install.sh --link-only` — they also overwrite unrelated configs such as Leader Key.
+   `./install.sh --link-only` — they also overwrite unrelated configs.
 4. Run `~/dotfiles/herdr-app/sync.sh` and read the report.
 5. For each missing package from `third-party.json`, tell me what its `install` command executes and run it **only
    after my yes**, with the `main-folders` layout on screen (`herdr-app status` shows the active layout).

@@ -72,7 +72,6 @@ atuin/config.toml       atuin shell history (daemon mode, sync, Ctrl-R)
 git/                    portable gitconfig + global gitignore
 herdr/config.toml       herdr multiplexer config
 aerospace/aerospace.toml  AeroSpace tiling window manager
-leader-key/config.json  Leader Key launcher shortcuts
 agents/                 shared skills and instructions for Codex, Claude
                         Code, Pi, and OpenCode
 claude/mods/            Claude Code mods, linked into ~/.claude/skills
@@ -95,7 +94,6 @@ ghostty/  nvim/         app configs (symlinked into ~/.config etc.)
 | `mise/config.toml`   | `~/.config/mise/config.toml` |
 | `atuin/config.toml`  | `~/.config/atuin/config.toml` |
 | `aerospace/aerospace.toml` | `~/.aerospace.toml` |
-| `leader-key/config.json`   | `~/Library/Application Support/Leader Key/config.json` |
 
 Shared skills live in [`agents/`](agents/README.md). `just agents-sync` links
 each one into all four harnesses. `just agents-setup` also installs tools.

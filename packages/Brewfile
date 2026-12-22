@@ -60,7 +60,6 @@ cask "orbstack"                      # Docker & Linux VMs (Docker Desktop replac
 cask "claude-code"                   # Claude Code
 cask "codex"                         # OpenAI Codex CLI
 cask "nikitabobko/tap/aerospace"     # tiling window manager (config: aerospace/)
-cask "leader-key"                    # leader-key app launcher (config: leader-key/)
 # pi (pi.dev) is installed separately by the AI-CLIs step (npm -g, --ignore-scripts)
 
 # ── Nerd Fonts — JetBrainsMono is referenced by ghostty/config ───────────────

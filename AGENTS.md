@@ -11,4 +11,4 @@ When asked to sync or configure the Herdr app ("sync herdr-app", "sincronize min
 
 1. Read and follow [herdr-app/README.md](herdr-app/README.md) (section **"For an agent"**).
 2. Read `~/.config/herdr-app/AGENTS.md` (the official Herdr app guide).
-3. **Never** run `just link` or `./install.sh --link-only` for a Herdr sync — they also relink unrelated configs (such as Leader Key). Use `just herdr-link` (`./herdr-app/sync.sh --link`) to link only the Herdr app files.
+3. **Never** run `just link` or `./install.sh --link-only` for a Herdr sync — they also relink unrelated configs. Use `just herdr-link` (`./herdr-app/sync.sh --link`) to link only the Herdr app files.
