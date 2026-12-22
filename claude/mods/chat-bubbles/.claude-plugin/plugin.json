@@ -1,0 +1,1 @@
+{ "name": "chat-bubbles", "version": "0.1.0", "description": "Draws a rounded box around the messages you type, so the terminal reads a bit like a chat" }
