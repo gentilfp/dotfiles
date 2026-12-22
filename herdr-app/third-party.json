@@ -36,8 +36,8 @@
         "herdr-web-browser-theme",
         "herdr-web-browser-toast"
       ],
-      "install": "herdr plugin install MattJColes/herdr-web-browser --yes && ~/.local/bin/herdr-web-browser install-desktop && ~/.local/bin/herdr-web-browser install-cli && ~/.local/bin/herdr-web-browser install-browser",
-      "notes": "Browser pane for the Herdr app. Needs Rust (cargo). install-desktop adds the mods and binds cmd-shift-b in keys.json (versioned), so commit that change. install-browser downloads Chrome for Testing (about 200 MB). install-agents is not run: it edits the global config of Claude Code, Codex, OpenCode and Pi. To update: herdr plugin update, then install-desktop again."
+      "install": "herdr plugin install MattJColes/herdr-web-browser --yes && ~/.local/bin/herdr-web-browser install-desktop && ~/.local/bin/herdr-web-browser install-cli && ~/.local/bin/herdr-web-browser install-browser && ~/.local/bin/herdr-web-browser install-agents",
+      "notes": "Browser pane for the Herdr app. Needs Rust (cargo). install-desktop adds the mods and binds cmd-shift-b in keys.json (versioned), so commit that change. install-browser downloads Chrome for Testing (about 200 MB). install-agents edits the global config of Claude Code (a skill in ~/.claude/skills), Codex, OpenCode and Pi (their AGENTS.md files) so agents use the browser for web previews. To update: herdr plugin update, then install-desktop again."
     }
   ],
   "ignore": [
