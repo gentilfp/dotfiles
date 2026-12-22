@@ -9,8 +9,8 @@
     "enabled": false
   },
   "font": "Fira Code",
-  "font_size": 14,
   "font_weight": 400,
+  "font_size": 13,
   "font_ligatures": false,
   "terminal_rtl": false,
   "terminal_line_height": 1.2999999523162842,
