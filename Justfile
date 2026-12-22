@@ -21,6 +21,10 @@ link:
 doctor:
     ./install.sh --doctor
 
+# compare this machine's Herdr app with herdr-app/ (links, third-party mods, untracked ones)
+herdr:
+    ./herdr-app/sync.sh
+
 # pull latest, refresh packages, relink
 update:
     git pull --ff-only

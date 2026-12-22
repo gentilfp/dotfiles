@@ -73,6 +73,10 @@ dotfile_links() {
   printf '%s\n' \
     "$REPO/ghostty|$HOME/.config/ghostty" \
     "$REPO/herdr/config.toml|$HOME/.config/herdr/config.toml" \
+    "$REPO/herdr-app/keys.json|$HOME/.config/herdr-app/keys.json" \
+    "$REPO/herdr-app/settings.json|$HOME/.config/herdr-app/settings.json" \
+    "$REPO/herdr-app/layouts/main-folders.json|$HOME/.config/herdr-app/layouts/main-folders.json" \
+    "$REPO/herdr-app/mods/pane-id|$HOME/.config/herdr-app/mods/pane-id" \
     "$REPO/nvim|$HOME/.config/nvim" \
     "$REPO/git/.gitconfig|$HOME/.gitconfig" \
     "$REPO/git/.gitignore|$HOME/.gitignore" \
@@ -192,6 +196,13 @@ doctor() {
       printf '    %s -> %s\n' "$l" "$(readlink "$REPO/$l")"
     done <<< "$broken"
     problems=$((problems+1))
+  fi
+
+  header "Herdr app"
+  if [[ -d "$HOME/.config/herdr-app" ]]; then
+    "$REPO/herdr-app/sync.sh" || problems=$((problems+1))
+  else
+    info "Herdr app not installed here (skipped)"
   fi
 
   header "Shared agent settings"
