@@ -29,6 +29,11 @@
   ],
   "ignore": [
     "team-chat",
+    "chat",
+    "chat-agents",
+    "chat-menu",
+    "chat-side",
+    "new-chat",
     "layout:team-chat",
     "layout:main-copy"
   ]
