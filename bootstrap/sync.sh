@@ -107,7 +107,7 @@ commit_local_edits() {
 pull_rebase() {
   header "Pull"
   if (( CHECK )); then
-    info "would run: git pull --rebase --autostash $UPSTREAM"
+    info "would run: git fetch origin, then git rebase --autostash $UPSTREAM"
     return
   fi
 
@@ -122,7 +122,7 @@ pull_rebase() {
   fi
 
   step "$incoming incoming commit(s) — rebasing local work on top"
-  if ! git pull --rebase --autostash --quiet "$UPSTREAM"; then
+  if ! git rebase --autostash --quiet "$UPSTREAM"; then
     err "rebase hit a conflict — aborting, nothing was changed"
     git rebase --abort >/dev/null 2>&1 || true
     die "resolve by hand: git pull --rebase  →  fix files  →  git rebase --continue"
