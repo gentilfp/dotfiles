@@ -45,8 +45,6 @@
     }
   ],
   "ignore": [
-    "team-chat",
-    "layout:team-chat",
     "layout:main-copy",
     "herdr-storyblok",
     "zoku-board",
