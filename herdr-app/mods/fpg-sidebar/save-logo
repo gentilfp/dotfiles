@@ -1,0 +1,28 @@
+#!/bin/sh
+# save-logo <logos.json> <its new text> <file name> <image> <old file name>
+# Saves the logo list, first turning <image> into logos/<file name> when one is given (an SVG as it
+# is, anything else a PNG of at most 128 px, by macOS's sips) and then removing the old file. The
+# list changes last but one, so it never names a file that isn't there.
+set -eu
+list=$1 text=$2 name=$3 src=$4 old=$5
+dir=$(dirname "$list")/logos
+tmp=$(mktemp -d)
+trap 'rm -rf "$tmp"' EXIT
+
+if [ -n "$name" ]; then
+  case $name in
+    *.svg) grep -q -i '<svg' "$src" || { echo "This is not an SVG image." >&2; exit 1; }
+      cp "$src" "$tmp/logo" ;;
+    *) command -v sips >/dev/null || { echo "Only SVG works without macOS's sips." >&2; exit 1; }
+      size=$(sips -g pixelWidth -g pixelHeight "$src" 2>/dev/null | awk '/pixel/ { if ($2 + 0 > m) m = $2 + 0 } END { print m + 0 }')
+      [ "$size" -gt 0 ] || { echo "This file is not an image." >&2; exit 1; }
+      [ "$size" -le 128 ] || size=128
+      sips -s format png -Z "$size" "$src" --out "$tmp/logo" >/dev/null 2>&1 || { echo "Could not read this image." >&2; exit 1; } ;;
+  esac
+  chmod 644 "$tmp/logo"
+fi
+printf '%s\n' "$text" >"$tmp/list"
+mkdir -p "$dir"
+[ -z "$name" ] || mv "$tmp/logo" "$dir/$name"
+mv "$tmp/list" "$list"
+[ -z "$old" ] || rm -f "$dir/$old"

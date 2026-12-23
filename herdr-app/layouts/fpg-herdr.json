@@ -268,7 +268,7 @@
               },
               "min": 90,
               "content": {
-                "mod": "space-folders",
+                "mod": "fpg-sidebar",
                 "props": {
                   "part": "spaces"
                 }
@@ -282,7 +282,7 @@
               },
               "min": 90,
               "content": {
-                "mod": "space-folders",
+                "mod": "fpg-sidebar",
                 "props": {
                   "part": "agents"
                 }

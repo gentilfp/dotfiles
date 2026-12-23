@@ -6,12 +6,89 @@ My setup for the Herdr desktop app (`~/.config/herdr-app`). The TUI's config is 
 
 | File | Linked to | What |
 | --- | --- | --- |
-| `layouts/fpg-herdr.json` | `~/.config/herdr-app/layouts/` | My layout, the same on every machine: Space Folders in the sidebar, gitview in the Changes panel, `pane-id` as the pane header |
+| `layouts/fpg-herdr.json` | `~/.config/herdr-app/layouts/` | My layout, the same on every machine: `fpg-sidebar` in the sidebar, gitview in the Changes panel, `pane-id` as the pane header |
+| `mods/fpg-sidebar/` | `~/.config/herdr-app/mods/` | The spaces and agents lists, with folders and a logo per space |
 | `mods/pane-id/` | `~/.config/herdr-app/mods/` | Pane header with the terminal id (`t29`); a click copies it, for `hc send t29 "..."` |
-| `keys.json` | `~/.config/herdr-app/` | My keys, including the ones gitview and Space Folders added |
+| `keys.json` | `~/.config/herdr-app/` | My keys, including the ones gitview added and the ones for `fpg-sidebar` |
 | `settings.json` | `~/.config/herdr-app/` | Fonts, zoom, sounds |
 | `third-party.json` | (not linked) | The third-party mods I use, and how to install each |
 | `sync.sh` | (not linked) | Reports what differs between this machine and this folder |
+
+### How the layout is built
+
+The layout decides where each block goes and how big it is. The mod draws what is inside the block. This is the window,
+with each block's id in `layouts/fpg-herdr.json` and the mod that fills it:
+
+```text
+┌─ sidebar ──────┬─ tabs-row ───────────────────────────────────────────┐
+│ top            │ tabs            │ zoku-btn         │ board-switch     │
+│  sheet-side    │  sheet-tabs     │  zoku-button     │  herdr-storyblok │
+│                │                 │  one machine     │  one machine     │
+├────────────────┼─ main ────────────────────┬─ panel ──────────────────┤
+│ spaces         │ pane header: pane-id      │ space-links              │
+│  fpg-sidebar   │                           │  herdr-storyblok         │
+│                │ terminals and chats       │  one machine             │
+│ agents         │                           ├──────────────────────────┤
+│  fpg-sidebar   │                           │ files                    │
+│                │                           │  files                   │
+│ foot           │                           │ changes                  │
+│  sheet-side    │                           │  gitview                 │
+└────────────────┴───────────────────────────┴──────────────────────────┘
+```
+
+Overlays have no block in the layout. A key in `keys.json` opens them:
+
+| Key | Opens | Mod |
+| --- | --- | --- |
+| `cmd-i` | New chat | `new-chat` |
+| `cmd-shift-b` | Web browser | `herdr-web-browser` |
+| `cmd-shift-k` | Storyblok board | `herdr-storyblok` |
+| `cmd-shift-r` | Pull request review box | `herdr-storyblok` |
+| `cmd-ctrl-k` | Zoku board | `zoku-board` |
+
+Herdr reads only `~/.config/herdr-app`. The files come from these places:
+
+```text
+~/.config/herdr-app/
+├── layouts/fpg-herdr.json -> ~/dotfiles/herdr-app/layouts/        shared
+├── keys.json              -> ~/dotfiles/herdr-app/                shared
+├── settings.json          -> ~/dotfiles/herdr-app/                shared
+├── layouts/.state/           which blocks are shown               per machine
+└── mods/
+    ├── fpg-sidebar        -> ~/dotfiles/herdr-app/mods/           shared
+    ├── pane-id            -> ~/dotfiles/herdr-app/mods/           shared
+    ├── herdr-storyblok    -> ~/Developer/herdr-storyblok/mods/    one machine
+    ├── zoku-board, zoku-button   copied from ~/Developer/zoku-herdr   one machine
+    └── gitview, chat, herdr-web-browser and their helper mods     third party
+```
+
+| To change | Edit |
+| --- | --- |
+| Where a block goes, or its size | `layouts/fpg-herdr.json` |
+| A shortcut | `keys.json` |
+| What is inside a block, or how it works | The mod, in its own repo |
+| Whether a block shows on this machine | `herdr-app do layout.show --id <id>`, or `layout.hide` |
+
+Herdr does not always notice a change behind a symlink. After a `git pull` that changes the layout, the keys or a
+mod, run:
+
+```sh
+touch -h ~/.config/herdr-app/layouts/fpg-herdr.json ~/.config/herdr-app/keys.json ~/.config/herdr-app/mods/fpg-sidebar
+```
+
+### Space logos
+
+`fpg-sidebar` shows a logo in place of a space's color dot. To set one, right-click the space and
+choose **Set logo…**, or drop an image file on the space. **Remove logo** brings the dot back.
+
+The logos are not in this repo, so changing one leaves git alone. The mod keeps its own copies in
+`~/.config/fpg-herdr/logos/` (an SVG as it is, anything else as a PNG of at most 128 px) and lists them by space name
+in `~/.config/fpg-herdr/logos.json`. It creates the folder, and shows a change there at once. To get the logos on
+another machine, copy the folder. After renaming a space, set its logo again or change the name in the list.
+
+The mod started as a copy of [herdr-space-folders](https://github.com/jankeesvw/herdr-space-folders) (MIT, see its
+`LICENSE`). It still saves folders under the old name: `space-folders` in `shared.json` and
+`~/.config/herdr-space-folders.json`. Do not delete that file.
 
 ### Blocks for one machine only
 
@@ -36,7 +113,7 @@ To add another one: put its block in the layout with `"hidden": true`, list the 
 `install.sh` links the files (`just link`). Third-party mods are not versioned: they have their own installers,
 and gitview ships a binary.
 
-Not versioned, on purpose: `shared.json` (app state, including the Space Folders folders, which you create again by
+Not versioned, on purpose: `shared.json` (app state, including the sidebar folders, which you create again by
 hand), `view.json`, `window.json`, `layouts/.state/`, `data/`, `telemetry/`, `installed.json`, and the files the app
 writes itself (`AGENTS.md`, `*.d.ts`, the mods Herdr ships).
 
@@ -70,6 +147,6 @@ When asked to sync or configure the Herdr app on a machine:
 7. If an installer changed `keys.json` or the layout, that change is already in dotfiles (they are symlinks):
    show me the `git diff`.
 8. Finish when `~/dotfiles/herdr-app/sync.sh` says `"Herdr app in sync."` and `herdr-app status` reports no errors
-   (`"errors": []`). Do not create Space Folders directories (e.g. `LABS` in `~/labs-atlas`); I create those by
+   (`"errors": []`). Do not create sidebar folders (e.g. `LABS` in `~/labs-atlas`); I create those by
    hand.
 9. Use `command cp` / `command rm`. Don't commit unless I ask.

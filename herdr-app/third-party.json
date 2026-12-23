@@ -18,15 +18,6 @@
       "notes": "Replaces the Changes panel; cmd-g and cmd-shift-g. The versioned fpg-herdr layout already points its changes block at gitview, so run it with fpg-herdr on screen. To update: git -C ~/.local/share/herdr-gitview pull, then the same install.sh."
     },
     {
-      "id": "herdr-space-folders",
-      "repo": "https://github.com/jankeesvw/herdr-space-folders",
-      "mods": [
-        "space-folders"
-      ],
-      "install": "git clone https://github.com/jankeesvw/herdr-space-folders ~/.local/share/herdr-space-folders && ln -sfn ~/.local/share/herdr-space-folders/mods/space-folders ~/.config/herdr-app/mods/space-folders",
-      "notes": "Folders in the spaces list. Its folders (for example LABS) live in shared.json, which is not versioned: create them again by hand. To update: git pull in the clone, then restart Herdr."
-    },
-    {
       "id": "herdr-web-browser",
       "repo": "https://github.com/MattJColes/herdr-web-browser",
       "mods": [

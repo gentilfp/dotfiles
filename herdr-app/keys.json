@@ -77,12 +77,12 @@
     "cmd-backspace": "send:\u0015"
   },
   "layout:fpg-herdr": {
-    "alt-down": "space-folders.next",
-    "alt-up": "space-folders.prev",
-    "ctrl-shift-pagedown": "space-folders.next",
-    "ctrl-shift-pageup": "space-folders.prev",
-    "ctrl-space shift-n": "space-folders.next",
-    "ctrl-space shift-p": "space-folders.prev",
+    "alt-down": "fpg-sidebar.next",
+    "alt-up": "fpg-sidebar.prev",
+    "ctrl-shift-pagedown": "fpg-sidebar.next",
+    "ctrl-shift-pageup": "fpg-sidebar.prev",
+    "ctrl-space shift-n": "fpg-sidebar.next",
+    "ctrl-space shift-p": "fpg-sidebar.prev",
     "cmd-shift-k": "herdr-storyblok.board",
     "cmd-shift-r": "mod.open:herdr-storyblok",
     "cmd-ctrl-k": "mod.open:zoku-board"
