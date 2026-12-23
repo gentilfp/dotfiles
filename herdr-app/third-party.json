@@ -32,7 +32,7 @@
     },
     {
       "id": "herdr-chat",
-      "repo": "https://github.com/ChmaraX/herdr-chat",
+      "repo": "https://github.com/gentilfp/herdr-chat",
       "mods": [
         "chat",
         "chat-agents",
@@ -40,8 +40,8 @@
         "chat-side",
         "new-chat"
       ],
-      "install": "curl -fsSL https://raw.githubusercontent.com/ChmaraX/herdr-chat/main/install.sh | sh -s -- --app --no-layout --no-subagents",
-      "notes": "Chat on cmd-i, already bound in keys.json. --no-layout because layouts/fpg-herdr.json is versioned here; --no-subagents so it leaves CLAUDE.md and AGENTS.md alone. Needs Node 20 or newer. To update: run the same command again."
+      "install": "~/dotfiles/herdr-app/chat.sh",
+      "notes": "Chat on cmd-i, already bound in keys.json. My fork of ChmaraX/herdr-chat. just sync installs it and updates it to the fork's main. --no-layout because layouts/fpg-herdr.json is versioned here; --no-subagents so it leaves CLAUDE.md and AGENTS.md alone. Needs Node 20 or newer. To change it: edit ~/code/herdr-chat, push to main, then just sync."
     }
   ],
   "ignore": [

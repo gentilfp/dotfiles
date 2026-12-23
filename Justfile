@@ -29,6 +29,10 @@ herdr:
 herdr-link:
     ./herdr-app/sync.sh --link
 
+# install or update herdr-chat from my fork ('just sync' does it too); --force builds it again
+herdr-chat *args:
+    ./herdr-app/chat.sh {{args}}
+
 # pull latest, refresh packages, relink
 update:
     git pull --ff-only

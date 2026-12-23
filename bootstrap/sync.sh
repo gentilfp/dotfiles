@@ -6,7 +6,7 @@
 #    ./bootstrap/sync.sh              commit local edits, rebase on origin, push, relink
 #    ./bootstrap/sync.sh --check      report what sync would do; change nothing
 #    ./bootstrap/sync.sh --no-push    commit + pull --rebase, stop before pushing
-#    ./bootstrap/sync.sh --no-link    git only (skip symlinks and agent skills)
+#    ./bootstrap/sync.sh --no-link    git only (skip symlinks, agent skills and herdr-chat)
 #
 #  What it does, in order:
 #    1. reports broken symlinks inside the repo (never fatal)
@@ -14,6 +14,7 @@
 #    3. pulls remote commits with --rebase --autostash
 #    4. pushes, unless --no-push
 #    5. relinks dotfiles and shared agent skills, unless --no-link
+#    6. installs or updates herdr-chat from my fork (herdr-app/chat.sh), unless --no-link
 #
 #  Conflicts are never auto-resolved: the rebase is aborted and the repo is left
 #  exactly as it was, so you can inspect and resolve by hand.
@@ -158,11 +159,13 @@ relink() {
     return
   fi
   if (( CHECK )); then
-    info "would run: install.sh --link-only and agents/sync.sh --apply"
+    info "would run: install.sh --link-only, agents/sync.sh --apply and herdr-app/chat.sh"
     return
   fi
   "$REPO/install.sh" --link-only
   "$REPO/agents/sync.sh" --apply
+  header "Herdr chat"
+  "$REPO/herdr-app/chat.sh" || warn "herdr-chat not updated (see above); run again: just herdr-chat"
 }
 
 # ── Main ─────────────────────────────────────────────────────────────────────

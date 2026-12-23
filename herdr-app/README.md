@@ -133,6 +133,15 @@ herdr-app do layout.show --id zoku-btn
 To add another one: put its block in the layout with `"hidden": true`, list the mod in `"ignore"` in
 `third-party.json`, and show the block on its machine.
 
+### herdr-chat
+
+The chat comes from my fork, [gentilfp/herdr-chat](https://github.com/gentilfp/herdr-chat). `just sync` runs
+`chat.sh`, which builds the fork's `main` and installs it when there is something new.
+
+- To change it: edit `~/code/herdr-chat`, push to `main`, then run `just sync` (or `just herdr-chat`).
+- To get upstream's changes: in `~/code/herdr-chat`, run `git fetch upstream && git merge upstream/main`, then push.
+- Do not run upstream's install command: it replaces the fork.
+
 `install.sh` links the files (`just link`). Third-party mods are not versioned: they have their own installers,
 and gitview ships a binary.
 
