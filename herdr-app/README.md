@@ -9,7 +9,8 @@ My setup for the Herdr desktop app (`~/.config/herdr-app`). The TUI's config is 
 | `layouts/fpg-herdr.json` | `~/.config/herdr-app/layouts/` | My layout, the same on every machine: `fpg-sidebar` in the sidebar, gitview in the Changes panel, `pane-id` as the pane header |
 | `mods/fpg-sidebar/` | `~/.config/herdr-app/mods/` | The spaces and agents lists, with folders and a logo per space |
 | `mods/fpg-setup/` | `~/.config/herdr-app/mods/` | **My setup** (`cmd-shift-i`, or **Setup** in the top bar): shows the layout as a map, the mods and where each comes from, the shortcuts, and the plugins of the terminal Herdr |
-| `mods/pane-id/` | `~/.config/herdr-app/mods/` | Pane header with the terminal id (`t29`); a click copies it, for `hc send t29 "..."` |
+| `mods/pane-id/` | `~/.config/herdr-app/mods/` | Pane header with the terminal id (`t29`); a click copies it, for `hc send t29 "..."`. Drag the header to move the pane (see `fpg-tabs`) |
+| `mods/fpg-tabs/` | `~/.config/herdr-app/mods/` | The tab bar: Herdr's `sheet-tabs`, plus dragging between tabs and splits, and chats in a split |
 | `keys.json` | `~/.config/herdr-app/` | My keys, including the ones gitview added and the ones for `fpg-sidebar` |
 | `settings.json` | `~/.config/herdr-app/` | Fonts, zoom, sounds |
 | `third-party.json` | (not linked) | The third-party mods I use, and how to install each |
@@ -23,7 +24,7 @@ with each block's id in `layouts/fpg-herdr.json` and the mod that fills it:
 ```text
 ┌─ sidebar ──────┬─ tabs-row ───────────────────────────────────────────┐
 │ top            │ tabs       │ setup-btn │ zoku-btn    │ board-switch    │
-│  sheet-side    │ sheet-tabs │ fpg-setup │ zoku-button │ herdr-storyblok │
+│  sheet-side    │ fpg-tabs   │ fpg-setup │ zoku-button │ herdr-storyblok │
 │                │            │           │ one machine │ one machine     │
 ├────────────────┼─ main ────────────────────┬─ panel ──────────────────┤
 │ spaces         │ pane header: pane-id      │ space-links              │
@@ -78,6 +79,25 @@ mod, run:
 ```sh
 touch -h ~/.config/herdr-app/layouts/fpg-herdr.json ~/.config/herdr-app/keys.json ~/.config/herdr-app/mods/fpg-sidebar ~/.config/herdr-app/mods/fpg-setup
 ```
+
+### Tabs and splits
+
+`fpg-tabs` is a copy of Herdr's `sheet-tabs`. Herdr does not update the copy.
+
+| To | Do |
+| --- | --- |
+| Put a tab beside a pane | Show the other tab, then drag this one onto a side of the pane |
+| Give a pane of a split its own tab | Drag its header to the tab bar, or run **Move pane to its own tab** from the palette |
+| Open a Claude chat in a split | `cmd-alt-i` for the right side, `cmd-alt-shift-i` for below |
+
+To cancel a drag, drop it on the sidebar.
+
+A terminal keeps running when it moves. A chat closes and opens again on the same conversation, so its agent restarts
+and a message you typed but did not send is lost. A chat that is working does not move. Neither does a split tab as a
+whole, the last tab of a space, or a pane of another mod.
+
+Herdr has no command to move a pane yet ([herdr-app#434](https://github.com/herdrdev/herdr-app/issues/434)). When it
+gets one, only `moves.js` has to change. The rules are in `drag.js`; test them with `node --test drag.test.mjs`.
 
 ### Space logos
 

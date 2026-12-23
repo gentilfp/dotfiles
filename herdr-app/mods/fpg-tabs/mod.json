@@ -1,0 +1,14 @@
+{
+  "place": "none",
+  "title": "Tabs you can drag into splits",
+  "cloned_from": {
+    "name": "sheet-tabs",
+    "version": "0.1.21"
+  },
+  "palette": [
+    { "title": "Claude chat in a split, right", "command": "fpg-tabs.claude-right", "words": "herdr-chat agent pane" },
+    { "title": "Claude chat in a split, below", "command": "fpg-tabs.claude-down", "words": "herdr-chat agent pane" },
+    { "title": "Codex chat in a split, right", "command": "fpg-tabs.codex-right", "words": "herdr-chat agent pane" },
+    { "title": "Move pane to its own tab", "command": "fpg-tabs.pop-out", "words": "detach split" }
+  ]
+}

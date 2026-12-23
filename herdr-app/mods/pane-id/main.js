@@ -1,6 +1,11 @@
 import { View, div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { panes, props, run, theme, home, notify } from "herdr";
+import { openOverlay, panes, props, run, settings, setShared, shared, theme, home, notify } from "herdr";
+
+// Dragging this header moves the pane. fpg-tabs draws the drag and does the drop; mods cannot import each
+// other, so these two names and the shape of the drag are the same as in its drag.js and overlay.js.
+const DRAG = "fpg-tabs.drag";
+const BOUNDS = "fpg-tabs.pane.bounds";
 
 function icon(p, size, color) {
   if (!p?.icon) return null;
@@ -36,6 +41,36 @@ function programInk(theme, background) {
 export default class Pane extends View {
   init() {
     this.hovered = false;
+    this.press = null;
+  }
+
+  close() {
+    const { [props()?.pane]: mine, ...rest } = shared(BOUNDS) ?? {};
+    if (mine) setShared(BOUNDS, rest);
+  }
+
+  // Runs on every pointer move in the window, so it writes only when the header is somewhere else.
+  report(bounds) {
+    if (!bounds) return;
+    const zoom = settings().zoom || 1, pane = props()?.pane;
+    const box = { x: bounds.x / zoom, y: bounds.y / zoom, w: bounds.width / zoom, h: bounds.height / zoom };
+    const all = shared(BOUNDS) ?? {}, old = all[pane];
+    if (old && ["x", "y", "w", "h"].every((k) => Math.abs(old[k] - box[k]) < 0.5)) return;
+    const live = new Set(panes().map((p) => p.pane));
+    setShared(BOUNDS, { ...Object.fromEntries(Object.entries(all).filter(([id]) => live.has(id))), [pane]: box });
+  }
+
+  moved(e, label, program) {
+    this.report(e.bounds);
+    if (e.pressed_button !== "left") this.press = null;
+    if (!this.press) return;
+    const zoom = settings().zoom || 1;
+    if (Math.hypot(e.position.x - this.press.x, e.position.y - this.press.y) / zoom < 6) return;
+    this.press = null;
+    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}`;
+    setShared(DRAG, { id, kind: "pane", pane: props()?.pane, label, icon: program?.icon ?? null, tint: program?.tint ?? false,
+      pos: { x: e.position.x / zoom, y: e.position.y / zoom } });
+    openOverlay({ mod: "fpg-tabs", kind: "window", frame: "none", width: 1, height: 1, at: { x: 0, y: 0 }, props: { drag: id } });
   }
 
   button(t, id, icon, command, args) {
@@ -45,6 +80,7 @@ export default class Pane extends View {
       .rounded(4)
       .text_color(t.dim)
       .hover((s) => s.bg(t.hover).text_color(t.foreground))
+      .on_mouse_down("left", (_e, cx) => cx.stop_propagation())
       .on_click((_e, cx) => {
         cx.stop_propagation();
         run(command, args);
@@ -75,6 +111,8 @@ export default class Pane extends View {
       .when(!background, el => el.bg(t.background))
       .text_size(12.5)
       .on_hover((hovered, cx) => { this.hovered = hovered; cx.notify(); })
+      .on_mouse_down("left", (e) => { this.press = { x: e.position.x, y: e.position.y }; })
+      .on_window_mouse_move((e) => this.moved(e, name, p.program))
       .on_click(() => run("pane.focus", { pane }))
       .when(Boolean(pic), (el) => el.child(div().flex_none().opacity(p.focused || background ? 1 : 0.6).child(pic)))
       .child(div().flex_none().truncate().max_w(260).font_medium().text_color(p.focused ? t.foreground : t.muted).child(name))

@@ -84,6 +84,8 @@
     "ctrl-space shift-n": "fpg-sidebar.next",
     "ctrl-space shift-p": "fpg-sidebar.prev",
     "cmd-shift-i": "mod.open:fpg-setup",
+    "cmd-alt-i": "fpg-tabs.claude-right",
+    "cmd-alt-shift-i": "fpg-tabs.claude-down",
     "cmd-shift-k": "herdr-storyblok.board",
     "cmd-shift-r": "mod.open:herdr-storyblok",
     "cmd-ctrl-k": "mod.open:zoku-board"
