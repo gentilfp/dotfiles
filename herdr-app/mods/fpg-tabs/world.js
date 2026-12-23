@@ -1,6 +1,7 @@
 // What is open now: the panes people see, and the chats with their hidden host terminals.
 
 import { exec, panes, spaces, terminals } from "herdr";
+import { busyTabs } from "./drag.js";
 
 /** The hidden terminals that run herdr-chat's agents. */
 export const hosts = () => terminals().filter((t) => t.labels?.["herdr-chat.role"] === "host" && t.state === "live");
@@ -15,7 +16,7 @@ export function world() {
   return {
     panes: panes().filter((p) => !p.terminal || !hidden.has(p.terminal)),
     spaces: spaces(),
-    busy: hosts().filter(busy).map((t) => t.labels["herdr.tab"]).filter(Boolean),
+    busy: busyTabs(hosts().map((t) => ({ tab: t.labels["herdr.tab"], busy: busy(t) }))),
   };
 }
 

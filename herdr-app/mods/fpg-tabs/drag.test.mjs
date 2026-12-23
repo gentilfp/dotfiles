@@ -1,7 +1,7 @@
 // node --test drag.test.mjs
 import test from "node:test";
 import assert from "node:assert/strict";
-import { dropZone, farEnough, lastOfSpace, paneAt, paneRects, reorderIndex, stripSlot, toBox, verdict } from "./drag.js";
+import { busyTabs, dropZone, farEnough, lastOfSpace, paneAt, paneRects, reorderIndex, stripSlot, toBox, verdict } from "./drag.js";
 
 const term = (pane, tab) => ({ pane, tab, terminal: `t-${pane}` });
 const chat = (pane, tab) => ({ pane, tab, terminal: null, mod: "chat" });
@@ -66,9 +66,15 @@ test("panes of one tab swap in the middle", () => {
 
 test("a chat moves only when idle, and only to another tab", () => {
   assert.equal(verdict({ kind: "tab", tab: "D" }, zone("a", "right"), world()).ok, true);
-  assert.match(verdict({ kind: "tab", tab: "D" }, zone("a", "right"), world({ busy: ["D"] })).words, /idle/);
+  assert.match(verdict({ kind: "tab", tab: "D" }, zone("a", "right"), world({ busy: ["D"] })).words, /working/);
   const together = world({ panes: [term("a", "A"), chat("d", "A")] });
   assert.equal(verdict({ kind: "pane", pane: "d" }, zone("a", "left"), together).ok, false);
+});
+
+test("a working chat does not hold back an idle one in its tab", () => {
+  assert.deepEqual(busyTabs([{ tab: "D", busy: true }]), ["D"]);
+  assert.deepEqual(busyTabs([{ tab: "D", busy: true }, { tab: "D", busy: false }]), []);
+  assert.deepEqual(busyTabs([{ tab: "D", busy: false }, { tab: "E", busy: true }, { tab: undefined, busy: true }]), ["E"]);
 });
 
 test("other mods, other machines and a space's last tab stay", () => {

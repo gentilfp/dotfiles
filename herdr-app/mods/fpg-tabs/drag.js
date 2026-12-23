@@ -87,11 +87,17 @@ export function lastOfSpace(world, pane) {
   return Boolean(space) && space.tabs.length === 1 && inTab(world, pane.tab).length === 1;
 }
 
+/** The tabs where every chat is working. hosts: [{ tab, busy }]. With an idle chat beside a working one, the pane
+ *  alone does not say which is which, so the drop is allowed and moves.js checks the chat itself. */
+export function busyTabs(hosts) {
+  return [...new Set(hosts.map((h) => h.tab))].filter((tab) => tab && hosts.every((h) => h.tab !== tab || h.busy));
+}
+
 /** Why this pane can't leave its place, or null. */
 export function stuck(world, pane) {
   if (!pane) return "It's gone";
   if (!pane.terminal && pane.mod !== "chat") return "Only terminals and chats can move";
-  if (pane.mod === "chat" && world.busy?.includes(pane.tab)) return "Wait until the chat is idle";
+  if (pane.mod === "chat" && world.busy?.includes(pane.tab)) return "This chat is working: move it when it finishes";
   return null;
 }
 
@@ -99,7 +105,7 @@ export function stuck(world, pane) {
  * What a drop does: { ok, words, act }.
  * drag: { kind: "tab", tab } or { kind: "pane", pane }.
  * target: { kind: "zone", pane, zone } or { kind: "slot", slot }, or null.
- * world: { panes (the ones people see), spaces, busy: tabs whose chat is working }.
+ * world: { panes (the ones people see), spaces, busy: busyTabs() }.
  * act: { do: "reorder", id, index } | { do: "swap", pane, target }
  *   | { do: "move", pane, beside, side } | { do: "move", pane, index, space }.
  */

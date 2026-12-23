@@ -3,7 +3,7 @@
 
 import { div, svg, image } from "gpui-kit";
 import { h_flex } from "gpui-base";
-import { checking, closeOverlay, layout, openOverlay, props, run, settings, setShared, shared, spaces, theme } from "herdr";
+import { checking, closeOverlay, layout, notify, openOverlay, props, run, settings, setShared, shared, spaces, theme } from "herdr";
 import { BOUNDS, DRAG, dropZone, ghostAt, paneAt, paneRects, stripSlot, toPoint, verdict, zoneBox } from "./drag.js";
 import { findNode } from "./sidebar.js";
 import { world } from "./world.js";
@@ -69,9 +69,13 @@ export class DragOverlay {
   }
 
   drop() {
-    const { act } = this.aim();
+    const { act, words } = this.aim();
+    const label = this.drag()?.label || "it";
     this.finish();
-    if (!act) return;
+    if (!act) {
+      if (words) notify({ title: `Could not move ${label}`, body: words, level: "warning" });
+      return;
+    }
     if (act.do === "reorder") run("tab.move", { id: act.id, index: act.index });
     else if (act.do === "swap") run("pane.swap", { pane: act.pane, target: act.target });
     // The tab bar does it, one move at a time: this window is gone before a move ends.
