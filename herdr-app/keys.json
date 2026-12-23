@@ -62,7 +62,6 @@
     "cmd-g": "mod.open:gitview-tab",
     "cmd-shift-b": "mod.open:herdr-web-browser",
     "cmd-i": "mod.open:new-chat"
-    "cmd-ctrl-z": "mod.open:zoku-board"
   },
   "terminal": {
     "cmd-f": "terminal.search",
@@ -85,6 +84,7 @@
     "ctrl-space shift-n": "space-folders.next",
     "ctrl-space shift-p": "space-folders.prev",
     "cmd-shift-k": "herdr-storyblok.board",
-    "cmd-shift-r": "mod.open:herdr-storyblok"
+    "cmd-shift-r": "mod.open:herdr-storyblok",
+    "cmd-ctrl-k": "mod.open:zoku-board"
   }
 }

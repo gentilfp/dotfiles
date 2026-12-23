@@ -327,6 +327,17 @@
               }
             },
             {
+              "id": "zoku-btn",
+              "type": "block",
+              "size": {
+                "px": 64
+              },
+              "content": {
+                "mod": "zoku-button"
+              },
+              "hidden": true
+            },
+            {
               "id": "board-switch",
               "type": "block",
               "size": {

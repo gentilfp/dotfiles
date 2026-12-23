@@ -57,6 +57,8 @@
     "team-chat",
     "layout:team-chat",
     "layout:main-copy",
-    "herdr-storyblok"
+    "herdr-storyblok",
+    "zoku-board",
+    "zoku-button"
   ]
 }
