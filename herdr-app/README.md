@@ -28,7 +28,7 @@ herdr-app do layout.show --id zoku-btn
 | Block | Mod | Repo |
 | --- | --- | --- |
 | `board-switch`, `space-links` | `herdr-storyblok` | `~/Developer/herdr-storyblok`, local only |
-| `zoku-btn` | `zoku-button`, `zoku-board` (the board is an overlay, with no block) | `~/Developer/zoku-herdr`, private repo; clone it there and run its `./install.sh` |
+| `zoku-btn` | `zoku-button`, `zoku-board` (the board is an overlay, with no block) | [gentilfp/zoku-herdr](https://github.com/gentilfp/zoku-herdr) (private for now); clone to `~/Developer/zoku-herdr` and run its `./install.sh` |
 
 To add another one: put its block in the layout with `"hidden": true`, list the mod in `"ignore"` in
 `third-party.json`, and show the block on its machine.
