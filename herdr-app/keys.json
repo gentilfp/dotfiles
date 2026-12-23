@@ -62,6 +62,7 @@
     "cmd-g": "mod.open:gitview-tab",
     "cmd-shift-b": "mod.open:herdr-web-browser",
     "cmd-i": "mod.open:new-chat"
+    "cmd-ctrl-z": "mod.open:zoku-board"
   },
   "terminal": {
     "cmd-f": "terminal.search",
