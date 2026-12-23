@@ -6,13 +6,30 @@ My setup for the Herdr desktop app (`~/.config/herdr-app`). The TUI's config is 
 
 | File | Linked to | What |
 | --- | --- | --- |
+| `layouts/fpg-herdr.json` | `~/.config/herdr-app/layouts/` | My layout, the same on every machine: Space Folders in the sidebar, gitview in the Changes panel, `pane-id` as the pane header |
 | `mods/pane-id/` | `~/.config/herdr-app/mods/` | Pane header with the terminal id (`t29`); a click copies it, for `hc send t29 "..."` |
 | `keys.json` | `~/.config/herdr-app/` | My keys, including the ones gitview and Space Folders added |
 | `settings.json` | `~/.config/herdr-app/` | Fonts, zoom, sounds |
 | `third-party.json` | (not linked) | The third-party mods I use, and how to install each |
 | `sync.sh` | (not linked) | Reports what differs between this machine and this folder |
 
-My layout is `herdr-storyblok`. It has its own repo, in `~/Developer/herdr-storyblok`; `third-party.json` says how to link it.
+### Blocks for one machine only
+
+Some mods exist on one machine only. Their blocks are in `fpg-herdr.json` with `"hidden": true`, so Herdr accepts the
+layout where the mod is missing. On the machine that has the mod, show the block once. Herdr remembers it in
+`layouts/.state/`, which is not versioned:
+
+```sh
+herdr-app do layout.show --id board-switch
+herdr-app do layout.show --id space-links
+```
+
+| Block | Mod | Repo |
+| --- | --- | --- |
+| `board-switch`, `space-links` | `herdr-storyblok` | `~/Developer/herdr-storyblok`, local only |
+
+To add another one: put its block in the layout with `"hidden": true`, list the mod in `"ignore"` in
+`third-party.json`, and show the block on its machine.
 
 `install.sh` links the files (`just link`). Third-party mods are not versioned: they have their own installers,
 and gitview ships a binary.
@@ -43,7 +60,7 @@ When asked to sync or configure the Herdr app on a machine:
    `./install.sh --link-only` — they also overwrite unrelated configs.
 4. Run `~/dotfiles/herdr-app/sync.sh` and read the report.
 5. For each missing package from `third-party.json`, tell me what its `install` command executes and run it **only
-   after my yes**, with the `herdr-storyblok` layout on screen (`herdr-app status` shows the active layout).
+   after my yes**, with the `fpg-herdr` layout on screen (`herdr-app status` shows the active layout).
    Afterwards run `herdr-app check` on each of its mods.
 6. For any untracked mod or layout on this machine, inspect where it came from (a clone's `git remote`, a
    `RECIPE.md`, its installer) and **ask me** whether it goes into `third-party.json` (with `id`, `repo`, `mods`,

@@ -76,7 +76,7 @@
     "cmd-right": "send:\u0005",
     "cmd-backspace": "send:\u0015"
   },
-  "layout:herdr-storyblok": {
+  "layout:fpg-herdr": {
     "alt-down": "space-folders.next",
     "alt-up": "space-folders.prev",
     "ctrl-shift-pagedown": "space-folders.next",
