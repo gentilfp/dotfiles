@@ -15,7 +15,7 @@
         "gitview-tracing"
       ],
       "install": "git clone https://github.com/ChmaraX/herdr-gitview ~/.local/share/herdr-gitview && sh ~/.local/share/herdr-gitview/install.sh --app",
-      "notes": "Replaces the Changes panel; cmd-g and cmd-shift-g. The versioned main-folders layout already points its changes block at gitview, so run it with main-folders on screen. To update: git -C ~/.local/share/herdr-gitview pull, then the same install.sh."
+      "notes": "Replaces the Changes panel; cmd-g and cmd-shift-g. The herdr-storyblok layout already points its changes block at gitview, so run it with herdr-storyblok on screen. To update: git -C ~/.local/share/herdr-gitview pull, then the same install.sh."
     },
     {
       "id": "herdr-space-folders",
@@ -25,11 +25,20 @@
       ],
       "install": "git clone https://github.com/jankeesvw/herdr-space-folders ~/.local/share/herdr-space-folders && ln -sfn ~/.local/share/herdr-space-folders/mods/space-folders ~/.config/herdr-app/mods/space-folders",
       "notes": "Folders in the spaces list. Its folders (for example LABS) live in shared.json, which is not versioned: create them again by hand. To update: git pull in the clone, then restart Herdr."
+    },
+    {
+      "id": "herdr-storyblok",
+      "mods": [
+        "herdr-storyblok"
+      ],
+      "install": "ln -sfn ~/Developer/herdr-storyblok/mods/herdr-storyblok ~/.config/herdr-app/mods/herdr-storyblok && ln -sfn ~/Developer/herdr-storyblok/layouts/herdr-storyblok.json ~/.config/herdr-app/layouts/herdr-storyblok.json",
+      "notes": "Kanban board layout. The repo is local only for now, in ~/Developer/herdr-storyblok: it has no remote to clone yet. Cards and config live in ~/.config/herdr-storyblok, which is not versioned."
     }
   ],
   "ignore": [
     "team-chat",
     "layout:team-chat",
-    "layout:main-copy"
+    "layout:main-copy",
+    "layout:herdr-storyblok"
   ]
 }

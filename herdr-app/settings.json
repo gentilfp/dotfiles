@@ -1,15 +1,10 @@
 {
-  "layouts": {
-    "main-folders": {
-      "pane_gaps": "4"
-    }
-  },
   "zoom": 1,
   "sounds": {
     "enabled": false
   },
   "font": "Fira Code",
-  "font_size": 14,
+  "font_size": 13,
   "font_weight": 400,
   "font_ligatures": false,
   "terminal_rtl": false,
