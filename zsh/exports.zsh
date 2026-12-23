@@ -1,7 +1,7 @@
 # zsh/exports.zsh — environment variables & PATH.
 
 export EDITOR="nvim"
-export VISUAL="nvim"
+export VISUAL="$HOME/dotfiles/bin/herdr-open"
 export PAGER="less"
 export LESS="-SRXF"                 # long lines, raw colors, no clear on exit
 export CLICOLOR=1

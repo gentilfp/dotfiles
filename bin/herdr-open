@@ -1,0 +1,11 @@
+#!/bin/sh
+# Editor wrapper (VISUAL): markdown, images, video, audio and PDF under $HOME open in
+# their default Mac app (ZenNotes, Preview, QuickTime); everything else opens in nvim. Herdr Chat uses VISUAL for file links.
+if [ "$#" -eq 1 ] && [ -f "$1" ]; then
+  case "$1" in
+    "$HOME"/*.[mM][dD] | "$HOME"/*.[pP][nN][gG] | "$HOME"/*.[jJ][pP][gG] | "$HOME"/*.[jJ][pP][eE][gG] | \
+    "$HOME"/*.gif | "$HOME"/*.webp | "$HOME"/*.pdf | "$HOME"/*.mp4 | "$HOME"/*.mov | \
+    "$HOME"/*.mp3 | "$HOME"/*.wav | "$HOME"/*.m4a) exec open "$1" ;;
+  esac
+fi
+exec /opt/homebrew/bin/nvim "$@"
