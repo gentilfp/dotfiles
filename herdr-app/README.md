@@ -8,6 +8,7 @@ My setup for the Herdr desktop app (`~/.config/herdr-app`). The TUI's config is 
 | --- | --- | --- |
 | `layouts/fpg-herdr.json` | `~/.config/herdr-app/layouts/` | My layout, the same on every machine: `fpg-sidebar` in the sidebar, gitview in the Changes panel, `pane-id` as the pane header |
 | `mods/fpg-sidebar/` | `~/.config/herdr-app/mods/` | The spaces and agents lists, with folders and a logo per space |
+| `mods/fpg-setup/` | `~/.config/herdr-app/mods/` | **My setup** (`cmd-shift-i`, or **Setup** in the top bar): shows the layout as a map, the mods and where each comes from, the shortcuts, and the plugins of the terminal Herdr |
 | `mods/pane-id/` | `~/.config/herdr-app/mods/` | Pane header with the terminal id (`t29`); a click copies it, for `hc send t29 "..."` |
 | `keys.json` | `~/.config/herdr-app/` | My keys, including the ones gitview added and the ones for `fpg-sidebar` |
 | `settings.json` | `~/.config/herdr-app/` | Fonts, zoom, sounds |
@@ -21,9 +22,9 @@ with each block's id in `layouts/fpg-herdr.json` and the mod that fills it:
 
 ```text
 ┌─ sidebar ──────┬─ tabs-row ───────────────────────────────────────────┐
-│ top            │ tabs            │ zoku-btn         │ board-switch     │
-│  sheet-side    │  sheet-tabs     │  zoku-button     │  herdr-storyblok │
-│                │                 │  one machine     │  one machine     │
+│ top            │ tabs       │ setup-btn │ zoku-btn    │ board-switch    │
+│  sheet-side    │ sheet-tabs │ fpg-setup │ zoku-button │ herdr-storyblok │
+│                │            │           │ one machine │ one machine     │
 ├────────────────┼─ main ────────────────────┬─ panel ──────────────────┤
 │ spaces         │ pane header: pane-id      │ space-links              │
 │  fpg-sidebar   │                           │  herdr-storyblok         │
@@ -41,6 +42,7 @@ Overlays have no block in the layout. A key in `keys.json` opens them:
 | Key | Opens | Mod |
 | --- | --- | --- |
 | `cmd-i` | New chat | `new-chat` |
+| `cmd-shift-i` | My setup | `fpg-setup` |
 | `cmd-shift-b` | Web browser | `herdr-web-browser` |
 | `cmd-shift-k` | Storyblok board | `herdr-storyblok` |
 | `cmd-shift-r` | Pull request review box | `herdr-storyblok` |
@@ -56,6 +58,7 @@ Herdr reads only `~/.config/herdr-app`. The files come from these places:
 ├── layouts/.state/           which blocks are shown               per machine
 └── mods/
     ├── fpg-sidebar        -> ~/dotfiles/herdr-app/mods/           shared
+    ├── fpg-setup          -> ~/dotfiles/herdr-app/mods/           shared
     ├── pane-id            -> ~/dotfiles/herdr-app/mods/           shared
     ├── herdr-storyblok    -> ~/Developer/herdr-storyblok/mods/    one machine
     ├── zoku-board, zoku-button   copied from ~/Developer/zoku-herdr   one machine
@@ -73,7 +76,7 @@ Herdr does not always notice a change behind a symlink. After a `git pull` that 
 mod, run:
 
 ```sh
-touch -h ~/.config/herdr-app/layouts/fpg-herdr.json ~/.config/herdr-app/keys.json ~/.config/herdr-app/mods/fpg-sidebar
+touch -h ~/.config/herdr-app/layouts/fpg-herdr.json ~/.config/herdr-app/keys.json ~/.config/herdr-app/mods/fpg-sidebar ~/.config/herdr-app/mods/fpg-setup
 ```
 
 ### Space logos

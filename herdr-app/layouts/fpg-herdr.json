@@ -327,6 +327,19 @@
               }
             },
             {
+              "id": "setup-btn",
+              "type": "block",
+              "size": {
+                "px": 64
+              },
+              "content": {
+                "mod": "fpg-setup",
+                "props": {
+                  "part": "button"
+                }
+              }
+            },
+            {
               "id": "zoku-btn",
               "type": "block",
               "size": {

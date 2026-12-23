@@ -77,6 +77,7 @@ dotfile_links() {
     "$REPO/herdr-app/settings.json|$HOME/.config/herdr-app/settings.json" \
     "$REPO/herdr-app/layouts/fpg-herdr.json|$HOME/.config/herdr-app/layouts/fpg-herdr.json" \
     "$REPO/herdr-app/mods/fpg-sidebar|$HOME/.config/herdr-app/mods/fpg-sidebar" \
+    "$REPO/herdr-app/mods/fpg-setup|$HOME/.config/herdr-app/mods/fpg-setup" \
     "$REPO/herdr-app/mods/pane-id|$HOME/.config/herdr-app/mods/pane-id" \
     "$REPO/agents/statusbar/claude-statusline.sh|$HOME/.claude/statusline.sh" \
     "$REPO/claude/mods/chat-bubbles|$HOME/.claude/skills/chat-bubbles" \

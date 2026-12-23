@@ -1,0 +1,8 @@
+{
+  "place": "none",
+  "title": "My setup",
+  "overlay": { "kind": "dialog", "width": 1000, "height": 0.85 },
+  "palette": [
+    { "title": "My setup", "command": "mod.open", "args": { "name": "fpg-setup" }, "words": "layout mods plugins shortcuts keys installed" }
+  ]
+}

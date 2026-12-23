@@ -83,6 +83,7 @@
     "ctrl-shift-pageup": "fpg-sidebar.prev",
     "ctrl-space shift-n": "fpg-sidebar.next",
     "ctrl-space shift-p": "fpg-sidebar.prev",
+    "cmd-shift-i": "mod.open:fpg-setup",
     "cmd-shift-k": "herdr-storyblok.board",
     "cmd-shift-r": "mod.open:herdr-storyblok",
     "cmd-ctrl-k": "mod.open:zoku-board"
