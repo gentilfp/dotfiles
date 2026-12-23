@@ -1,0 +1,5 @@
+{
+  "place": "none",
+  "title": "New menu",
+  "overlay": { "kind": "popup", "frame": "none", "width": 404, "height": 216 }
+}

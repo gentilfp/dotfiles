@@ -80,6 +80,7 @@ dotfile_links() {
     "$REPO/herdr-app/mods/fpg-setup|$HOME/.config/herdr-app/mods/fpg-setup" \
     "$REPO/herdr-app/mods/pane-id|$HOME/.config/herdr-app/mods/pane-id" \
     "$REPO/herdr-app/mods/fpg-tabs|$HOME/.config/herdr-app/mods/fpg-tabs" \
+    "$REPO/herdr-app/mods/fpg-new-menu|$HOME/.config/herdr-app/mods/fpg-new-menu" \
     "$REPO/agents/statusbar/claude-statusline.sh|$HOME/.claude/statusline.sh" \
     "$REPO/claude/mods/chat-bubbles|$HOME/.claude/skills/chat-bubbles" \
     "$REPO/nvim|$HOME/.config/nvim" \

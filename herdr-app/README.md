@@ -11,6 +11,7 @@ My setup for the Herdr desktop app (`~/.config/herdr-app`). The TUI's config is 
 | `mods/fpg-setup/` | `~/.config/herdr-app/mods/` | **My setup** (`cmd-shift-i`, or **Setup** in the top bar): shows the layout as a map, the mods and where each comes from, the shortcuts, and the plugins of the terminal Herdr |
 | `mods/pane-id/` | `~/.config/herdr-app/mods/` | Pane header with the terminal id (`t29`); a click copies it, for `hc send t29 "..."`. Drag the header to move the pane (see `fpg-tabs`) |
 | `mods/fpg-tabs/` | `~/.config/herdr-app/mods/` | The tab bar: Herdr's `sheet-tabs`, plus dragging between tabs and splits, and chats in a split |
+| `mods/fpg-new-menu/` | `~/.config/herdr-app/mods/` | The menu of the `+` button in `fpg-tabs`: Terminal, Chat, Browser and Spaces. To change it, edit `ITEMS` in its `main.js` |
 | `keys.json` | `~/.config/herdr-app/` | My keys, including the ones gitview added and the ones for `fpg-sidebar` |
 | `settings.json` | `~/.config/herdr-app/` | Fonts, zoom, sounds |
 | `third-party.json` | (not linked) | The third-party mods I use, and how to install each |
