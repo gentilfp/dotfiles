@@ -67,6 +67,7 @@ export default class Tabs extends View {
       return;
     }
     this.pressed = null;
+    this.middlePressed = null;
     if (!checking()) cx.spawn(async cx => {
       for (;;) {
         const text = await nextCommand();
@@ -307,6 +308,13 @@ export default class Tabs extends View {
           const from = this.pressed; this.pressed = null;
           if (from?.tab === c.id) run("tab.select", { id: c.id });
         })
+        // A middle click closes the tab, as in a browser: pressed and released on the same one.
+        .on_mouse_down("middle", (_e, cx) => { cx.stop_propagation(); this.middlePressed = c.id; })
+        .on_mouse_up("middle", (_e, cx) => {
+          cx.stop_propagation();
+          const from = this.middlePressed; this.middlePressed = null;
+          if (from === c.id) run("tab.close", { id: c.id });
+        })
         .on_mouse_down("right", (_e, cx) => { cx.stop_propagation(); openOverlay({ mod: "menu", kind: "popup", width: 200, props: { tab: "tab", target: { id: c.id, space: space.id } } }); })
         .when(Boolean(program?.icon), el => el.child(div().flex_none().opacity(c.active ? 1 : 0.6)
           .child(program.tint ? svg(program.icon).size(14).text_color(ink) : image(program.icon).size(14))))
@@ -380,6 +388,7 @@ export default class Tabs extends View {
         startDrag({ kind: "tab", tab: press.tab, label: press.label, icon: press.icon, tint: press.tint, pos });
       })
       .on_mouse_up("left", () => { this.pressed = null; })
+      .on_mouse_up("middle", () => { this.middlePressed = null; })
       .on_scroll_wheel((e, cx) => { this.wheel(e); this.measure(cx); })
       .when(Boolean(sidebar?.hidden), el => el.child(h_flex().h(TAB_HEIGHT).self_end().flex_none().items_center()
         .child(Button.new("restore-sidebar").size(28).flex_none().flex().items_center().justify_center().rounded(6)
